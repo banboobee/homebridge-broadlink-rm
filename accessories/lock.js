@@ -1,5 +1,6 @@
 import delayForDuration from '../helpers/delayForDuration.js';
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 
 class LockAccessory extends BroadlinkRMAccessory {
@@ -94,7 +95,7 @@ class LockAccessory extends BroadlinkRMAccessory {
     const { data, name } = this;
     const { lock, unlock } = data || {};
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.LockMechanism);
+    this.serviceManager = new ServiceManager(platform, name, Service.LockMechanism);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'lockCurrentState',

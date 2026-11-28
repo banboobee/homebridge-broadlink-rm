@@ -4,6 +4,7 @@ import findKey from 'find-key';
 import delayForDuration from '../helpers/delayForDuration.js';
 import { getDevice } from '../helpers/getDevice.js';
 import FanAccessory from './fan.js';
+import ServiceManager from '#ServiceManager';
 
 class HumidifierDehumidifierAccessory extends FanAccessory {
 
@@ -442,7 +443,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
     if (config.showSwingMode !== false && config.hideSwingMode !== true) {config.showSwingMode = true}
     if (config.showRotationDirection !== false && config.hideRotationDirection !== true) {config.showRotationDirection = true}
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.HumidifierDehumidifier);
+    this.serviceManager = new ServiceManager(platform, name, Service.HumidifierDehumidifier);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'switchState',

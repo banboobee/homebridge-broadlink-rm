@@ -1,4 +1,5 @@
 import FanAccessory from './fan.js';
+import ServiceManager from '#ServiceManager';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -61,7 +62,7 @@ class Fanv1Accessory extends FanAccessory {
 
     this.setDefaults();
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.Fan);
+    this.serviceManager = new ServiceManager(platform, name, Service.Fan);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'switchState',

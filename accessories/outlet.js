@@ -1,4 +1,5 @@
 import SwitchAccessory from './switch.js';
+import ServiceManager from '#ServiceManager';
 
 class OutletAccessory extends SwitchAccessory {
 
@@ -28,7 +29,7 @@ class OutletAccessory extends SwitchAccessory {
     const { data, name } = this;
     const { on, off } = data || { };
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.Outlet);
+    this.serviceManager = new ServiceManager(platform, name, Service.Outlet);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'switchState',

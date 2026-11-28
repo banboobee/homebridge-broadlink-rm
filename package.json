@@ -5,6 +5,12 @@
   "description": "Dynamic platform version of Broadlink RM plugin based on the original https://github.com/lprhodes/homebridge-broadlink-rm.git",
   "license": "ISC",
   "type": "module",
+  "imports": {
+    "#ServiceManager": {
+      "development": "./test/helpers/fakeServiceManager.js",
+      "default": "./helpers/serviceManager.js"
+    }
+  },
   "scripts": {
     "release": "release-it",
     "lint": "eslint -c eslint.config.mjs --ext js .",

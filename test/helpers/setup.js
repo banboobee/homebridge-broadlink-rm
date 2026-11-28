@@ -3,7 +3,6 @@ import { exec, execSync } from 'child_process';
 import BroadlinkRMPlatform from '../../platform.js';
 import FakeDevice from './fakeDevice.js';
 import { broadlink, addDevice, discoverDevices } from '../../helpers/getDevice.js';
-import FakeServiceManager from './fakeServiceManager.js';
 
 const homebridge = {
   hap: hap,
@@ -22,7 +21,6 @@ class FakePlatform extends BroadlinkRMPlatform {
 
   constructor (log, config = {}, homebridge) {
     super(log, config, homebridge);
-    this.serviceManager = FakeServiceManager;
   }
 }
 

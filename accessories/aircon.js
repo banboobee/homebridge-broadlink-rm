@@ -5,6 +5,7 @@ import { Mutex } from 'await-semaphore';
 import delayForDuration from '../helpers/delayForDuration.js';
 import { getDevice } from '../helpers/getDevice.js';
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 
 class AirConAccessory extends BroadlinkRMAccessory {
   static configKeys = {
@@ -1254,7 +1255,7 @@ class AirConAccessory extends BroadlinkRMAccessory {
     const { platform, Service, Characteristic } = this;
     const { config, name } = this;
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.Thermostat);
+    this.serviceManager = new ServiceManager(platform, name, Service.Thermostat);
 
     config.history ??= true;
     config.humidity ??= true;

@@ -1,5 +1,6 @@
 import delayForDuration from '../helpers/delayForDuration.js';
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 
 class GarageDoorOpenerAccessory extends BroadlinkRMAccessory {
@@ -121,7 +122,7 @@ class GarageDoorOpenerAccessory extends BroadlinkRMAccessory {
     const { data, name } = this;
     const { close, open, lock, unlock } = data || {};
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.GarageDoorOpener);
+    this.serviceManager = new ServiceManager(platform, name, Service.GarageDoorOpener);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'doorCurrentState',

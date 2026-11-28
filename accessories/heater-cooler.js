@@ -5,6 +5,7 @@ import findKey from 'find-key';
 import delayForDuration from '../helpers/delayForDuration.js';
 import { getDevice } from '../helpers/getDevice.js';
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 
 // Initializing predefined constants based on homekit API
 // All temperature values passed and received from homekit API are defined in degree Celsius
@@ -1091,7 +1092,7 @@ class HeaterCoolerAccessory extends BroadlinkRMAccessory {
     const { internalConfig } = config
     const { available } = internalConfig
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.HeaterCooler);
+    this.serviceManager = new ServiceManager(platform, name, Service.HeaterCooler);
 
     // Setting up all Required Characteristic handlers
     this.serviceManager.addToggleCharacteristic({

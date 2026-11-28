@@ -1,5 +1,6 @@
 import { broadlink, discoverDevices, discoveredDevices } from '../helpers/getDevice.js';
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 
 class DiscoverDeviceAccessory extends BroadlinkRMAccessory {
   static configKeys = {
@@ -67,7 +68,7 @@ class DiscoverDeviceAccessory extends BroadlinkRMAccessory {
     const { platform, Service, Characteristic } = this;
     const { name } = this;
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.Switch);
+    this.serviceManager = new ServiceManager(platform, name, Service.Switch);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'switchState',

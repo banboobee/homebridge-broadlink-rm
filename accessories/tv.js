@@ -3,6 +3,7 @@ import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 import ping from '../helpers/ping.js';
 import arp from '../helpers/arp.js';
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 import * as persistentState from '../base/helpers/persistentState.js';
 
 class TVAccessory extends BroadlinkRMAccessory {
@@ -459,7 +460,7 @@ class TVAccessory extends BroadlinkRMAccessory {
     }
 
     // this.serviceManagers = [];
-    this.serviceManager = new platform.serviceManager(
+    this.serviceManager = new ServiceManager(
       platform,
       name,
       Service.Television,

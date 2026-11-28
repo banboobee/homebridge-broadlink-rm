@@ -1,6 +1,7 @@
 import delayForDuration from '../helpers/delayForDuration.js';
 import { getDevice } from '../helpers/getDevice.js';
 import HumidifierAccessory from './humidifier-dehumidifier.js';
+import ServiceManager from '#ServiceManager';
 
 class HumiditySensorAccessory extends HumidifierAccessory {
 
@@ -69,7 +70,7 @@ class HumiditySensorAccessory extends HumidifierAccessory {
     const { platform, Service, Characteristic } = this;
     const { config, name } = this;
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.HumiditySensor);
+    this.serviceManager = new ServiceManager(platform, name, Service.HumiditySensor);
 
     this.serviceManager.addGetCharacteristic({
       name: 'currentHumidity',

@@ -1,4 +1,6 @@
 import FanAccessory from './fan.js';
+import ServiceManager from '#ServiceManager';
+
 class AirPurifierAccessory extends FanAccessory {
 
   async setSwitchState (hexData, previousValue) {
@@ -53,7 +55,7 @@ class AirPurifierAccessory extends FanAccessory {
     if (config.showSwingMode !== false && config.hideSwingMode !== true) {config.showSwingMode = true}
     if (config.showRotationDirection !== false && config.hideRotationDirection !== true) {config.showRotationDirection = true}
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.AirPurifier);
+    this.serviceManager = new ServiceManager(platform, name, Service.AirPurifier);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'switchState',

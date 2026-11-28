@@ -1,4 +1,5 @@
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 import * as persistentState from '../base/helpers/persistentState.js';
 
 class SpeakerAccessory extends BroadlinkRMAccessory {
@@ -223,7 +224,7 @@ class SpeakerAccessory extends BroadlinkRMAccessory {
     const { data, name } = this;
     const { on, off } = data || {};
 
-    this.serviceManager = new platform.serviceManager(
+    this.serviceManager = new ServiceManager(
       platform,
       name,
       Service.SmartSpeaker,

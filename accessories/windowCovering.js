@@ -2,6 +2,7 @@ import { assert } from 'chai';
 import delayForDuration from '../helpers/delayForDuration.js';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 
 class WindowCoveringAccessory extends BroadlinkRMAccessory {
 
@@ -269,7 +270,7 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
     const { platform, Service, Characteristic } = this;
     const { name } = this;
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.WindowCovering);
+    this.serviceManager = new ServiceManager(platform, name, Service.WindowCovering);
 
     this.serviceManager.addToggleCharacteristic({
       name: 'currentPosition',

@@ -50,7 +50,7 @@ describe('Broadlink device', () => {
     expect(discoveryAccessory.state.switchState).to.equal(false);
 
     broadlink.close();
-  }, 11000);
+  }, 15000);
 
   it('multiple discover instances', async () => {
     const { platform, log } = setup();

@@ -1,4 +1,5 @@
 import BroadlinkRMAccessory from './accessory.js';
+import ServiceManager from '#ServiceManager';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 import ping from '../helpers/ping.js';
@@ -254,7 +255,7 @@ class FanAccessory extends BroadlinkRMAccessory {
     const { config, data, name } = this;
     const { on, off, clockwise, counterClockwise, swingToggle } = data || {};
 
-    this.serviceManager = new platform.serviceManager(platform, name, Service.Fanv2);
+    this.serviceManager = new ServiceManager(platform, name, Service.Fanv2);
 
     this.setDefaults();
 
