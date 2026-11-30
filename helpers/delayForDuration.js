@@ -12,6 +12,7 @@ function delayForDuration(duration) {
 
   class Timer extends Promise {
     isCancelled = false;
+    #expirationTime = undefined;
     #resolve = undefined;
     #reject = undefined;
     #timerID = undefined;
@@ -24,6 +25,13 @@ function delayForDuration(duration) {
       this.#resolve = resolve;
       this.#reject = reject;
       this.#timerID = executor.call(this, this.#resolve, this.#reject);
+      this.#expirationTime = new Date().valueOf() + duration * 1000;
+    }
+
+    tap() {
+      return this.#expirationTime
+        ? Math.round((this.#expirationTime - new Date().valueOf()) / 1000)
+        : undefined;
     }
 
     cancel(rejectOnCancel = undefined) {

@@ -228,6 +228,17 @@ class SwitchAccessory extends BroadlinkRMAccessory {
     }
   }
 
+  async getSwitchState (current) {
+    if (this.autoOffTimeoutPromise) {
+      this.logs.info(`automatically turns off in \x1b[33m${this.autoOffTimeoutPromise.tap()}\x1b[0m seconds.`);
+    }
+    if (this.autoOnTimeoutPromise) {
+      this.logs.info(`automatically turns on in \x1b[33m${this.autoOffTimeoutPromise.tap()}\x1b[0m seconds.`);
+    }
+
+    return current;
+  }
+
   async checkPingGrace () {
     await catchDelayCancelError(async () => {
       const { config } = this;
@@ -369,7 +380,8 @@ class SwitchAccessory extends BroadlinkRMAccessory {
       props: {
         onData: on || data,
         offData: off || undefined,
-        setValuePromise: this.setSwitchState.bind(this)
+        setValuePromise: this.setSwitchState.bind(this),
+        getValuePromise: this.getSwitchState.bind(this)
       }
     });
 

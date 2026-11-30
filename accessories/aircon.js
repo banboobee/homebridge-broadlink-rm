@@ -497,6 +497,10 @@ class AirConAccessory extends BroadlinkRMAccessory {
       this.logs.debug(`getCurrentHeatingCoolingState current:${keys[current]} update:${keys[update]}`);
     }
 
+    if (this.autoOffTimeoutPromise) {
+      this.logs.info(`automatically turns off in \x1b[33m${this.autoOffTimeoutPromise.tap()}\x1b[0m seconds.`);
+    }
+
     return update;
   }
 
