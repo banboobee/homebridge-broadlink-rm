@@ -145,22 +145,22 @@ class SwitchAccessory extends BroadlinkRMAccessory {
     // Clear Timeouts
     if (this.delayTimeoutPromise) {
       this.delayTimeoutPromise.cancel();
-      this.delayTimeoutPromise = null;
+      this.delayTimeoutPromise = undefined;
     }
 
     if (this.autoOffTimeoutPromise) {
       this.autoOffTimeoutPromise.cancel();
-      this.autoOffTimeoutPromise = null;
+      this.autoOffTimeoutPromise = undefined;
     }
 
     if (this.autoOnTimeoutPromise) {
       this.autoOnTimeoutPromise.cancel();
-      this.autoOnTimeoutPromise = null
+      this.autoOnTimeoutPromise = undefined
     }
 
     if (this.pingGraceTimeout) {
       this.pingGraceTimeout.cancel();
-      this.pingGraceTimeout = null;
+      this.pingGraceTimeout = undefined;
     }
 
     if (this.serviceManager.getCharacteristic(Characteristic.On) === undefined) {
@@ -266,6 +266,7 @@ class SwitchAccessory extends BroadlinkRMAccessory {
 
         this.autoOffTimeoutPromise = delayForDuration(onDuration);
         await this.autoOffTimeoutPromise;
+        this.autoOffTimeoutPromise = undefined;
 
         serviceManager.setCharacteristic(Characteristic.On, false);
       }
@@ -284,6 +285,7 @@ class SwitchAccessory extends BroadlinkRMAccessory {
 
         this.autoOnTimeoutPromise = delayForDuration(offDuration);
         await this.autoOnTimeoutPromise;
+        this.autoOnTimeoutPromise = undefined;
 
         serviceManager.setCharacteristic(Characteristic.On, true);
       }

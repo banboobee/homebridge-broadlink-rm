@@ -487,18 +487,19 @@ class AirConAccessory extends BroadlinkRMAccessory {
     const target = state.targetHeatingCoolingState;
     let update = current;
 
-    if (current !== Characteristic.TargetHeatingCoolingState.OFF &&
-        target === Characteristic.TargetHeatingCoolingState.AUTO) {
-      if (state.currentTemperature <= state.targetTemperature) {
-        update = Characteristic.TargetHeatingCoolingState.COOL;
-      } else {
-        update = Characteristic.TargetHeatingCoolingState.HEAT;
+    if (current !== Characteristic.TargetHeatingCoolingState.OFF) {
+      if (target === Characteristic.TargetHeatingCoolingState.AUTO) {
+        if (state.currentTemperature <= state.targetTemperature) {
+          update = Characteristic.TargetHeatingCoolingState.COOL;
+        } else {
+          update = Characteristic.TargetHeatingCoolingState.HEAT;
+        }
+        this.logs.debug(`getCurrentHeatingCoolingState current:${keys[current]} update:${keys[update]}`);
       }
-      this.logs.debug(`getCurrentHeatingCoolingState current:${keys[current]} update:${keys[update]}`);
-    }
 
-    if (this.autoOffTimeoutPromise) {
-      this.logs.info(`automatically turns off in \x1b[33m${this.autoOffTimeoutPromise.tap()}\x1b[0m seconds.`);
+      if (this.autoOffTimeoutPromise) {
+        this.logs.info(`automatically turns off in \x1b[33m${this.autoOffTimeoutPromise.tap()}\x1b[0m seconds.`);
+      }
     }
 
     return update;
@@ -666,6 +667,7 @@ class AirConAccessory extends BroadlinkRMAccessory {
         this.logs.info(`automatically turns off in ${onDuration} seconds.`);
         this.autoOffTimeoutPromise = delayForDuration(onDuration);
         await this.autoOffTimeoutPromise; // throw if cancelled
+        this.autoOffTimeoutPromise = undefined;
         this.logs.info(`turned off due to exceeding ${onDuration} onDuration seconds.`);
         await this.performSend(data.off);
         // await this.updateServiceTargetHeatingCoolingState(this.HeatingCoolingStates.off);
