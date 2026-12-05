@@ -2,20 +2,14 @@ import BroadlinkRMAccessory from './accessory.js';
 import ServiceManager from '#ServiceManager';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 import delayForDuration from '../helpers/delayForDuration.js';
-import ping from '../helpers/ping.js';
-import arp from '../helpers/arp.js';
 
 class FanAccessory extends BroadlinkRMAccessory {
   constructor(log, config = {}, platform) {
     super(log, config, platform);
-
-    if (!config.isUnitTest) {this.checkPing(ping);}
   }
 
   setDefaults() {
     const { config, state } = this;
-    config.pingFrequency = config.pingFrequency || 1;
-    config.pingGrace = config.pingGrace || 10;
 
     config.offDuration = config.offDuration || 60;
     config.onDuration = config.onDuration || 60;
@@ -60,11 +54,6 @@ class FanAccessory extends BroadlinkRMAccessory {
       this.autoOnTimeoutPromise = null;
     }
 
-    if (this.pingGraceTimeout) {
-      this.pingGraceTimeout.cancel();
-      this.pingGraceTimeout = null;
-    }
-
     if (this.serviceManager.getCharacteristic(Characteristic.Active) === undefined) {
       this.serviceManager.setCharacteristic(Characteristic.Active, false);
     }
@@ -72,55 +61,8 @@ class FanAccessory extends BroadlinkRMAccessory {
 
   checkAutoOnOff() {
     this.reset();
-    this.checkPingGrace();
     this.checkAutoOn();
     this.checkAutoOff();
-  }
-
-  checkPing(ping) {
-    const { config } = this;
-    const { pingIPAddress, pingFrequency, pingUseArp } = config;
-
-    if (!pingIPAddress) {return;}
-
-    // Setup Ping/Arp-based State
-    if(!pingUseArp) {ping(pingIPAddress, pingFrequency, this.pingCallback.bind(this))}
-    else {arp(pingIPAddress, pingFrequency, this.pingCallback.bind(this))}
-  }
-
-  pingCallback(active) {
-    const { Characteristic } = this;
-    const { config, state, serviceManager } = this;
-
-    if (this.stateChangeInProgress){
-      return;
-    }
-
-    if (config.pingIPAddressStateOnly) {
-      state.switchState = active ? true : false;
-      serviceManager.refreshCharacteristicUI(Characteristic.Active);
-
-      return;
-    }
-
-    const value = active ? true : false;
-    serviceManager.setCharacteristic(Characteristic.Active, value);
-  }
-
-  async checkPingGrace () {
-    await catchDelayCancelError(async () => {
-      const { config } = this;
-
-      const { pingGrace } = config;
-
-      if (pingGrace) {
-
-        this.pingGraceTimeoutPromise = delayForDuration(pingGrace);
-        await this.pingGraceTimeoutPromise;
-
-        this.stateChangeInProgress = false;
-      }
-    });
   }
 
   async checkAutoOff() {
