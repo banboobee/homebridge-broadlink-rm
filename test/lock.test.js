@@ -1,3 +1,4 @@
+import Lock from '../accessories/lock.js';
 import { expect, describe, it } from 'vitest';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
@@ -20,7 +21,7 @@ describe('lockAccessory', () => {
       }
     }
 
-    const lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    const lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
 
     // Locking
@@ -52,7 +53,7 @@ describe('lockAccessory', () => {
       }
     }
 
-    const lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    const lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     await delayForDuration(.1);
 
@@ -123,7 +124,7 @@ describe('lockAccessory', () => {
       }
     }
 
-    const lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    const lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
 
     // Locking
@@ -186,7 +187,7 @@ describe('lockAccessory', () => {
     let lockAccessory
 
     // Lock
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
 
@@ -197,7 +198,7 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
     // Should still be locked when loading within a new instance
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
@@ -210,7 +211,7 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
 
     // Should still be unlocked when loading within a new instance
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.UNSECURED);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
   });
@@ -235,7 +236,7 @@ describe('lockAccessory', () => {
     let lockAccessory
 
     // Lock
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
 
@@ -243,7 +244,7 @@ describe('lockAccessory', () => {
     await delayForDuration(0.3);
 
     // Should be unlocked again with a new instance
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(undefined);
   });
 
@@ -271,7 +272,7 @@ describe('lockAccessory', () => {
     let lockAccessory
 
     // Lock
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
 
@@ -282,7 +283,7 @@ describe('lockAccessory', () => {
     device.resetSentHexCodes();
 
     // Should be locked with a new instance
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
@@ -323,7 +324,7 @@ describe('lockAccessory', () => {
     let lockAccessory
 
     // Lock
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
 
@@ -334,7 +335,7 @@ describe('lockAccessory', () => {
     device.resetSentHexCodes();
 
     // Should be locked with a new instance
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
@@ -372,7 +373,7 @@ describe('lockAccessory', () => {
     let lockAccessory
 
     // Lock
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockCurrentState, Characteristic.LockCurrentState.SECURED);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.UNSECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.UNSECURED);
@@ -384,7 +385,7 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
     // Should be locked with a new instance
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
@@ -413,7 +414,7 @@ describe('lockAccessory', () => {
     let lockAccessory
 
     // Lock
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockCurrentState, Characteristic.LockCurrentState.UNSECURED);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
@@ -425,7 +426,7 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
 
     // Should be locked with a new instance
-    lockAccessory = new platform.classTypes['lock'](log, config, platform);
+    lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.UNSECURED);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
 

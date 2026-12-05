@@ -1,7 +1,16 @@
-import { expect, describe, it } from 'vitest';
+import Outlet from '../accessories/outlet.js';
+import { expect, describe, it, vi } from 'vitest';
 import { setup } from './helpers/setup.js';
-import ping from './helpers/fakePing.js';
 import delayForDuration from '../helpers/delayForDuration.js';
+
+import ping from '../helpers/ping.js';
+vi.mock('../helpers/ping.js', () => {
+  return {
+    default: vi.fn(((ipAddress, interval, callback) => {
+      setTimeout(() => callback(true), 200);
+    })),
+  };
+});
 
 // TODO: Check actual sending of a hex code
 
@@ -23,7 +32,7 @@ describe('outletAccessory', () => {
       persistState: false
     }
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    const outletAccessory = new Outlet(log, config, platform);
     outletAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(.1);
 
@@ -56,7 +65,7 @@ describe('outletAccessory', () => {
     }
 
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    const outletAccessory = new Outlet(log, config, platform);
 
     // Turn On Outlet
     outletAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -97,7 +106,7 @@ describe('outletAccessory', () => {
     }
 
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    const outletAccessory = new Outlet(log, config, platform);
 
     // Turn On Outlet
     outletAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -144,7 +153,7 @@ describe('outletAccessory', () => {
     }
 
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    const outletAccessory = new Outlet(log, config, platform);
 
     // Turn On Outlet
     outletAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -191,12 +200,12 @@ describe('outletAccessory', () => {
     let outletAccessory
 
     // Turn On Outlet
-    outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    outletAccessory = new Outlet(log, config, platform);
     outletAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(outletAccessory.state.switchState).to.equal(true);
 
     // Should still be on when loading within a new instance
-    outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.switchState).to.equal(true);
 
     // Turn Off Outlet
@@ -204,7 +213,7 @@ describe('outletAccessory', () => {
     expect(outletAccessory.state.switchState).to.equal(false);
 
     // Should still be off when loading within a new instance
-    outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.switchState).to.equal(false);
   });
 
@@ -221,12 +230,12 @@ describe('outletAccessory', () => {
     let outletAccessory
 
     // Turn On Outlet
-    outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    outletAccessory = new Outlet(log, config, platform);
     outletAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(outletAccessory.state.switchState).to.equal(true);
 
     // Should be off again with a new instance
-    outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.switchState).to.equal(undefined);
   });
 
@@ -244,14 +253,10 @@ describe('outletAccessory', () => {
       isUnitTest: true
     }
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
-    const pingInterval = outletAccessory.checkPing(ping.bind({ isActive: true }));
+    const outletAccessory = new Outlet(log, config, platform);
 
     await delayForDuration(0.3);
     expect(outletAccessory.state.outletInUse).to.equal(true);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
   it('"pingIPAddress": "192.168.1.1", host down', async () => {
@@ -265,16 +270,14 @@ describe('outletAccessory', () => {
       isUnitTest: true
     }
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    vi.mocked(ping).mockImplementationOnce((ipAddress, interval, callback) => {
+      setTimeout(() => callback(false), 200);
+    });
+    const outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.outletInUse).to.equal(undefined);
-
-    const pingInterval = outletAccessory.checkPing(ping.bind({ isActive: false }));
 
     await delayForDuration(0.3);
     expect(outletAccessory.state.outletInUse).to.equal(false);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
   it('"pingIPAddressStateOnly": true, "pingIPAddress": "192.168.1.1", host up', async () => {
@@ -290,17 +293,12 @@ describe('outletAccessory', () => {
       isUnitTest: true
     }
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    const outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.outletInUse).to.equal(undefined);
-
-    const pingInterval = outletAccessory.checkPing(ping.bind({ isActive: true }));
 
     await delayForDuration(0.3);
     expect(outletAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
     expect(outletAccessory.state.outletInUse).to.equal(true);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
   it('"pingIPAddressStateOnly": false, "pingIPAddress": "192.168.1.1", host up', async () => {
@@ -316,17 +314,12 @@ describe('outletAccessory', () => {
       isUnitTest: true
     }
 
-    const outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    const outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.outletInUse).to.equal(undefined);
-
-    const pingInterval = outletAccessory.checkPing(ping.bind({ isActive: true }));
 
     await delayForDuration(0.3);
     expect(outletAccessory.state.outletInUse).to.equal(true);
     expect(outletAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
 
@@ -352,7 +345,7 @@ describe('outletAccessory', () => {
     let outletAccessory
 
     // Turn On Outlet
-    outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    outletAccessory = new Outlet(log, config, platform);
     outletAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(.1);
     expect(outletAccessory.state.switchState).to.equal(true);
@@ -360,7 +353,7 @@ describe('outletAccessory', () => {
     device.resetSentHexCodes();
 
     // Should be on still with a new instance
-    outletAccessory = new platform.classTypes['outlet'](log, config, platform);
+    outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.switchState).to.equal(true);
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay

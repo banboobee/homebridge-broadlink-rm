@@ -1,3 +1,5 @@
+import WindowCovering from '../accessories/windowCovering.js';
+import Window from '../accessories/window.js';
 import { expect, describe, it } from 'vitest';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
@@ -26,7 +28,7 @@ describe('windowAccessory', () => {
       host: device.host.address
     }
 
-    const windowAccessory = new platform.classTypes['window'](log, config, platform);
+    const windowAccessory = new Window(log, config, platform);
 
     expect(windowAccessory.config.initialDelay).to.equal(0.1);
   })
@@ -45,7 +47,7 @@ describe('windowAccessory', () => {
       host: device.host.address
     }
 
-    const windowAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowAccessory = new Window(log, config, platform);
 
     const openDurationPerPercent = windowAccessory.determineOpenCloseDurationPerPercent({
       positionState: Characteristic.PositionState.INCREASING,
@@ -107,7 +109,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     expect(windowCoveringAccessory.config.initialDelay).to.equal(0.1);
   })
@@ -125,7 +127,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     expect(windowCoveringAccessory.config.initialDelay).to.equal(0.5);
   })
@@ -143,7 +145,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     };
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     const totalDurationOpen = 5;
     const totalDurationClose = 8;
@@ -179,7 +181,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     const durationPerPercent = windowCoveringAccessory.determineOpenCloseDurationPerPercent({
       positionState: Characteristic.PositionState.INCREASING,
@@ -223,7 +225,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     const durationPerPercent = windowCoveringAccessory.determineOpenCloseDurationPerPercent({
       positionState: Characteristic.PositionState.INCREASING,
@@ -279,7 +281,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     const openDurationPerPercent = windowCoveringAccessory.determineOpenCloseDurationPerPercent({
       positionState: Characteristic.PositionState.INCREASING,
@@ -341,7 +343,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     windowCoveringAccessory.determineOpenCloseDurationPerPercent({
       positionState: Characteristic.PositionState.INCREASING,
@@ -379,7 +381,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     windowCoveringAccessory.determineOpenCloseDurationPerPercent({
       positionState: Characteristic.PositionState.INCREASING,
@@ -422,7 +424,7 @@ describe('windowCoveringAccessory', () => {
       host: device.host.address
     }
 
-    const windowCoveringAccessory = new platform.classTypes['window-covering'](log, config, platform);
+    const windowCoveringAccessory = new WindowCovering(log, config, platform);
 
     windowCoveringAccessory.determineOpenCloseDurationPerPercent({
       positionState: Characteristic.PositionState.INCREASING,

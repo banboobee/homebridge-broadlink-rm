@@ -1,3 +1,4 @@
+import DiscoverDevice from '../accessories/discoverDevice.js';
 import { expect, describe, it } from 'vitest';
 import { setup, getDevices } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
@@ -33,7 +34,7 @@ describe('Broadlink device', () => {
       timeout: 0.1,
       logLevel: 'debug'
     };
-    const discoveryAccessory = new platform.classTypes['discover-device'](log, config, platform);
+    const discoveryAccessory = new DiscoverDevice(log, config, platform);
 
     discoveryAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(0.1);
@@ -56,7 +57,7 @@ describe('Broadlink device', () => {
     const { platform, log } = setup();
     const { Characteristic } = platform.api.hap;
     const {broadlink} = await getDevices({logLevel: 'trace'}, false);
-    const discoveryAccessory1 = new platform.classTypes['discover-device'](
+    const discoveryAccessory1 = new DiscoverDevice(
       log,
       {
         name: 'discover1',
@@ -64,7 +65,7 @@ describe('Broadlink device', () => {
         logLevel: 'debug'
       },
       platform);
-    const discoveryAccessory2 = new platform.classTypes['discover-device'](
+    const discoveryAccessory2 = new DiscoverDevice(
       log,
       {
         name: 'discover2',

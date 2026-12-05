@@ -1,10 +1,17 @@
-import { expect, describe, it, afterEach } from 'vitest';
-import { MQTTpublish } from './helpers/setup.js';
-import { MQTTtest } from './helpers/setup.js';
+import Switch from '../accessories/switch.js';
+import { expect, describe, it, vi, afterEach } from 'vitest';
+import { setup, MQTTpublish, MQTTtest } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
-import { setup } from './helpers/setup.js';
-import ping from './helpers/fakePing.js';
 import delayForDuration from '../helpers/delayForDuration.js';
+
+import ping from '../helpers/ping.js';
+vi.mock('../helpers/ping.js', () => {
+  return {
+    default: vi.fn(((ipAddress, interval, callback) => {
+      setTimeout(() => callback(true), 200);
+    })),
+  };
+});
 
 const data = {
   on: 'ON',
@@ -61,7 +68,7 @@ describe('switchAccessory', async function() {
       ]
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     await delayForDuration(0.1);
   });
 
@@ -79,7 +86,7 @@ describe('switchAccessory', async function() {
       host: device.host.address
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
 
     await delayForDuration(0.1);
@@ -110,7 +117,7 @@ describe('switchAccessory', async function() {
       host: device.host.address
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
 
     // Turn On Switch
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -150,7 +157,7 @@ describe('switchAccessory', async function() {
       onDuration: 1
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
 
     // Turn On Switch
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -182,7 +189,7 @@ describe('switchAccessory', async function() {
       offDuration: 1
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
 
     // Turn On Switch
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -219,12 +226,12 @@ describe('switchAccessory', async function() {
     let switchAccessory
 
     // Turn On Switch
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(switchAccessory.state.switchState).to.equal(true);
 
     // Should still be on when loading within a new instance
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(true);
 
     // Turn Off Switch
@@ -232,7 +239,7 @@ describe('switchAccessory', async function() {
     expect(switchAccessory.state.switchState).to.equal(false);
 
     // Should still be off when loading within a new instance
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(false);
   });
 
@@ -252,12 +259,12 @@ describe('switchAccessory', async function() {
     let switchAccessory
 
     // Turn On Switch
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(switchAccessory.state.switchState).to.equal(true);
 
     // Should be off again with a new instance
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(undefined);
   });
 
@@ -277,14 +284,10 @@ describe('switchAccessory', async function() {
       isUnitTest: true
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
-    const pingInterval = switchAccessory.checkPing(ping.bind({ isActive: true }));
+    switchAccessory = new Switch(log, config, platform);
 
     await delayForDuration(0.3);
     expect(switchAccessory.state.switchState).to.equal(true);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
   it('"pingIPAddress": "192.168.1.1", host down', async function() {
@@ -301,16 +304,14 @@ describe('switchAccessory', async function() {
       isUnitTest: true
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    vi.mocked(ping).mockImplementationOnce((ipAddress, interval, callback) => {
+      setTimeout(() => callback(false), 200);
+    });
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(undefined);
-
-    const pingInterval = switchAccessory.checkPing(ping.bind({ isActive: false }));
 
     await delayForDuration(0.3);
     expect(switchAccessory.state.switchState).to.equal(false);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
   it('"pingIPAddressStateOnly": true, "pingIPAddress": "192.168.1.1", host up', async function() {
@@ -328,17 +329,12 @@ describe('switchAccessory', async function() {
       isUnitTest: true
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(undefined);
-
-    const pingInterval = switchAccessory.checkPing(ping.bind({ isActive: true }));
 
     await delayForDuration(0.3);
     expect(switchAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
     expect(switchAccessory.state.switchState).to.equal(true);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
   it('"pingIPAddressStateOnly": false, "pingIPAddress": "192.168.1.1", host up', async function() {
@@ -356,17 +352,12 @@ describe('switchAccessory', async function() {
       isUnitTest: true
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(undefined);
-
-    const pingInterval = switchAccessory.checkPing(ping.bind({ isActive: true }));
 
     await delayForDuration(0.3);
     expect(switchAccessory.state.switchState).to.equal(true);
     expect(switchAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
-
-    // Stop the ping setInterval
-    clearInterval(pingInterval);
   });
 
 
@@ -391,7 +382,7 @@ describe('switchAccessory', async function() {
     let switchAccessory
 
     // Turn On Switch
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(0.1);
     expect(switchAccessory.state.switchState).to.equal(true);
@@ -399,7 +390,7 @@ describe('switchAccessory', async function() {
     device.resetSentHexCodes();
 
     // Should be on still with a new instance
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(true);
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay
@@ -437,13 +428,13 @@ describe('switchAccessory', async function() {
     let switchAccessory
 
     // Turn On Switch
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(0.1);
     expect(switchAccessory.state.switchState).to.equal(true);
 
     // Should be on still with a new instance
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(true);
 
     device.resetSentHexCodes();
@@ -481,7 +472,7 @@ describe('switchAccessory', async function() {
       ]
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     await delayForDuration(0.1);
 
     await MQTTpublish(log, 'on', 'true');
@@ -511,7 +502,7 @@ describe('switchAccessory', async function() {
       ]
     }
 
-    switchAccessory = new platform.classTypes['switch'](log, config, platform);
+    switchAccessory = new Switch(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'on', true);

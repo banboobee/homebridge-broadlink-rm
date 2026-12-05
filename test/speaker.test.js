@@ -1,3 +1,4 @@
+import Speaker from '../accessories/speaker.js';
 import { expect, describe, it } from 'vitest';
 import { setup } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
@@ -36,7 +37,7 @@ describe('SpeakerAccessory', async function() {
     config.data.volume.mute = 'MUTE';
     config.data.remote = {playpause: 'PLAYPAUSE'};
 
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
     await delayForDuration(0.1);
   });
 
@@ -47,7 +48,7 @@ describe('SpeakerAccessory', async function() {
 
     const config = JSON.parse(JSON.stringify(defaultConfig));
 
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
     expect(SpeakerAccessory.constructor.isUnitTest).to.equal(true);
 
     // Turn on
@@ -70,7 +71,7 @@ describe('SpeakerAccessory', async function() {
     const config = JSON.parse(JSON.stringify(defaultConfig));
 
     // Turn off
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
     SpeakerAccessory.serviceManager.setCharacteristic(Characteristic.Active, false);
     await delayForDuration(0.1);
     expect(SpeakerAccessory.state.Active).to.equal(false);
@@ -88,7 +89,7 @@ describe('SpeakerAccessory', async function() {
     defaultConfig.host = device.host.address
 
     const config = JSON.parse(JSON.stringify(defaultConfig));
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
 
     // Mute on/off
     SpeakerAccessory.serviceManager.setCharacteristic(Characteristic.Mute, true);
@@ -111,7 +112,7 @@ describe('SpeakerAccessory', async function() {
     defaultConfig.host = device.host.address
 
     const config = JSON.parse(JSON.stringify(defaultConfig));
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
 
     // play/pause/stop
     SpeakerAccessory.serviceManager.setCharacteristic(Characteristic.TargetMediaState, Characteristic.TargetMediaState.PLAY);
@@ -141,7 +142,7 @@ describe('SpeakerAccessory', async function() {
     const { Characteristic } = platform.api.hap;
     defaultConfig.host = device.host.address
     const config = JSON.parse(JSON.stringify(defaultConfig));
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
 
     // Volume control
     SpeakerAccessory.serviceManager.setCharacteristic(Characteristic.VolumeSelector, Characteristic.VolumeSelector.INCREMENT);
@@ -216,7 +217,7 @@ describe('SpeakerAccessory', async function() {
     config.persistState = true;
 
     let SpeakerAccessory;
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
 
     // Turn on and mute
     SpeakerAccessory.serviceManager.setCharacteristic(Characteristic.Active, true);
@@ -237,7 +238,7 @@ describe('SpeakerAccessory', async function() {
     // Should be on still with a new instance
     config = JSON.parse(JSON.stringify(defaultConfig));
     config.persistState = true;
-    SpeakerAccessory = new platform.classTypes['speaker'](log, config, platform);
+    SpeakerAccessory = new Speaker(log, config, platform);
     expect(SpeakerAccessory.state.Active).to.equal(true);
     expect(SpeakerAccessory.state.Mute).to.equal(true);
   });

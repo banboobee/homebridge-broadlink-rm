@@ -181,7 +181,7 @@ class TVAccessory extends BroadlinkRMAccessory {
   constructor(log, config = {}, platform) {
     super(log, config, platform);
 
-    if (!this.constructor.isUnitTest) this.checkPing(ping);
+    this.checkPing(ping);
     this.lastPingResponse = undefined;
 
     const {name} = this;

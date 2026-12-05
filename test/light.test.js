@@ -1,8 +1,6 @@
+import Light from '../accessories/light.js';
 import { expect, describe, it, afterEach } from 'vitest';
-import { setup } from './helpers/setup.js';
-import { getAccessories } from './helpers/setup.js';
-import { MQTTpublish } from './helpers/setup.js';
-import { MQTTtest } from './helpers/setup.js';
+import { setup, getAccessories, MQTTpublish, MQTTtest } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -76,7 +74,7 @@ describe('lightAccessory', async function() {
       ]
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config1, platform);
+    lightAccessory = new Light(log, config1, platform);
     await delayForDuration(0.1);
 
     const config2 = {
@@ -90,10 +88,10 @@ describe('lightAccessory', async function() {
       }
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config2, platform);
+    lightAccessory = new Light(log, config2, platform);
     await delayForDuration(0.1);
 
-    lightAccessory = new platform.classTypes['light'](log, undefined, platform);
+    lightAccessory = new Light(log, undefined, platform);
     await delayForDuration(0.1);
 
   });
@@ -110,7 +108,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(0.3);
     expect(lightAccessory.state.switchState).to.equal(true);
@@ -145,7 +143,7 @@ describe('lightAccessory', async function() {
       host: device.host.address
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
 
     // Turn On Light
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -180,7 +178,7 @@ describe('lightAccessory', async function() {
       host: device.host.address
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
 
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Brightness, 20);
     await delayForDuration(0.2);
@@ -237,7 +235,7 @@ describe('lightAccessory', async function() {
       host: device.host.address
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
 
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Brightness, 20);
     await delayForDuration(0.2);
@@ -297,7 +295,7 @@ describe('lightAccessory', async function() {
       onDuration: 1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
 
     // Turn On Light
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -329,7 +327,7 @@ describe('lightAccessory', async function() {
       offDuration: 1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
 
     // Turn On Light
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -364,7 +362,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Brightness, 20);
     await delayForDuration(0.2);
     expect(lightAccessory.state.brightness).to.equal(20);
@@ -393,7 +391,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Brightness, 32);
     await delayForDuration(0.2);
     expect(lightAccessory.state.brightness).to.equal(32);
@@ -422,7 +420,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Brightness, 36);
     await delayForDuration(0.2);
     expect(lightAccessory.state.brightness).to.equal(36);
@@ -453,7 +451,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Hue, 20);
     await delayForDuration(0.2);
     expect(lightAccessory.state.hue).to.equal(20);
@@ -482,7 +480,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Hue, 32);
     await delayForDuration(0.2);
     expect(lightAccessory.state.hue).to.equal(32);
@@ -511,7 +509,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.1
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Hue, 36);
     await delayForDuration(0.2);
     expect(lightAccessory.state.hue).to.equal(36);
@@ -542,7 +540,7 @@ describe('lightAccessory', async function() {
       onDelay: 0.5
     }
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Brightness, 20);
     await delayForDuration(0.2);
     expect(lightAccessory.state.brightness).to.equal(20);
@@ -595,12 +593,12 @@ describe('lightAccessory', async function() {
     let lightAccessory
 
     // Turn On Light
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // Should still be on when loading within a new instance
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // Turn Off Light
@@ -608,7 +606,7 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(false);
 
     // Should still be off when loading within a new instance
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     expect(lightAccessory.state.switchState).to.equal(false);
   });
 
@@ -626,12 +624,12 @@ describe('lightAccessory', async function() {
     let lightAccessory
 
     // Turn On Light
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // Should be off again with a new instance
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     expect(lightAccessory.state.switchState).to.equal(undefined);
   });
 
@@ -654,7 +652,7 @@ describe('lightAccessory', async function() {
     let lightAccessory;
 
     // Turn On Light
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(lightAccessory.state.switchState).to.equal(true);
 
@@ -668,7 +666,7 @@ describe('lightAccessory', async function() {
     expect(sentHexCodeCount).to.equal(0);
 
     // Should be on still with a new instance
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay
@@ -707,7 +705,7 @@ describe('lightAccessory', async function() {
     let lightAccessory
 
     // Turn On Light
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     expect(lightAccessory.state.switchState).to.equal(true);
 
@@ -717,7 +715,7 @@ describe('lightAccessory', async function() {
     device.resetSentHexCodes();
 
     // Should be on still with a new instance
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // We should find that setCharacteristic has not been called after a duration of resendHexAfterReloadDelay
@@ -761,7 +759,7 @@ describe('lightAccessory', async function() {
     }
 
     // Turn On Light
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     device.setFailureResponseOnSendData('random');
 
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -818,7 +816,7 @@ describe('lightAccessory', async function() {
       host: device.host.address
     };
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     await delayForDuration(0.3);
 
     MQTTpublish(log, 'On', 'true');
@@ -867,7 +865,7 @@ describe('lightAccessory', async function() {
       host: device.host.address
     };
 
-    lightAccessory = new platform.classTypes['light'](log, config, platform);
+    lightAccessory = new Light(log, config, platform);
     await delayForDuration(0.3);
 
     MQTTpublish(log, 'On', 'true');

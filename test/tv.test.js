@@ -1,9 +1,16 @@
-import { expect, describe, it, afterEach } from 'vitest';
-import { setup } from './helpers/setup.js';
-import { MQTTpublish } from './helpers/setup.js';
-import { MQTTtest } from './helpers/setup.js';
+import TV from '../accessories/tv.js';
+import { expect, describe, it, vi, afterEach } from 'vitest';
+import { setup, MQTTpublish, MQTTtest } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
+
+vi.mock('../helpers/ping.js', () => {
+  return {
+    default: vi.fn(((ipAddress, interval, callback) => {
+      setTimeout(() => callback(true), 200);
+    })),
+  };
+});
 
 const data = {
   on: 'ON',
@@ -96,7 +103,7 @@ describe('TVAccessory', async function() {
       },
     ]
 
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
     await delayForDuration(0.1);
   });
 
@@ -107,7 +114,7 @@ describe('TVAccessory', async function() {
 
     const config = JSON.parse(JSON.stringify(defaultConfig));
 
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
     expect(TVAccessory.constructor.isUnitTest).to.equal(true);
 
     // Turn on
@@ -127,7 +134,7 @@ describe('TVAccessory', async function() {
     const config = JSON.parse(JSON.stringify(defaultConfig));
 
     // Turn off
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
     TVAccessory.serviceManager.setCharacteristic(Characteristic.Active, false);
     await delayForDuration(0.1);
     expect(TVAccessory.state.switchState).to.equal(false);
@@ -144,7 +151,7 @@ describe('TVAccessory', async function() {
     const config = JSON.parse(JSON.stringify(defaultConfig));
 
     // Select channel
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
     TVAccessory.serviceManager.setCharacteristic(Characteristic.ActiveIdentifier, 1);
     await delayForDuration(0.1);
     expect(TVAccessory.state.currentInput).to.equal(1);
@@ -159,7 +166,7 @@ describe('TVAccessory', async function() {
     const { Characteristic } = platform.api.hap;
     defaultConfig.host = device.host.address
     const config = JSON.parse(JSON.stringify(defaultConfig));
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
 
     // Remote keys
     TVAccessory.serviceManager.setCharacteristic(Characteristic.RemoteKey, Characteristic.RemoteKey.PLAY_PAUSE);
@@ -203,7 +210,7 @@ describe('TVAccessory', async function() {
     const { Characteristic } = platform.api.hap;
     defaultConfig.host = device.host.address
     const config = JSON.parse(JSON.stringify(defaultConfig));
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
 
     // Volume control
     TVAccessory.speakerService.setCharacteristic(Characteristic.Mute, true);
@@ -281,7 +288,7 @@ describe('TVAccessory', async function() {
     config.persistState = true;
 
     let TVAccessory;
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
 
     // Turn on and mute
     TVAccessory.serviceManager.setCharacteristic(Characteristic.Active, true);
@@ -302,7 +309,7 @@ describe('TVAccessory', async function() {
     // Should be on still with a new instance
     config = JSON.parse(JSON.stringify(defaultConfig));
     config.persistState = true;
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
     expect(TVAccessory.state.switchState).to.equal(true);
     expect(TVAccessory.state.mute).to.equal(true);
     expect(TVAccessory.state.currentInput).to.equal(2);
@@ -315,7 +322,7 @@ describe('TVAccessory', async function() {
     const config = JSON.parse(JSON.stringify(defaultConfig));
     config.persistState = true;
 
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
 
     // Simultaneously Turn on and select channel
     TVAccessory.serviceManager.setCharacteristic(Characteristic.Active, true);
@@ -345,7 +352,7 @@ describe('TVAccessory', async function() {
         "topic": "homebridge-broadlink-rm/UT/Source"
       }
     ];
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
     await delayForDuration(0.1);
 
     await MQTTpublish(log, 'Power', 'on');
@@ -374,7 +381,7 @@ describe('TVAccessory', async function() {
         "topic": "homebridge-broadlink-rm/UT/Source"
       }
     ];
-    TVAccessory = new platform.classTypes['tv'](log, config, platform);
+    TVAccessory = new TV(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'Power', 'on');

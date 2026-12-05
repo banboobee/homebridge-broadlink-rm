@@ -1,8 +1,8 @@
+import AirConditioner from '../accessories/aircon.js';
 import { expect, describe, it } from 'vitest';
-import delayForDuration from '../helpers/delayForDuration.js';
-import { setup } from './helpers/setup.js';
-import { getAccessories } from './helpers/setup.js';
+import { setup, getAccessories } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
+import delayForDuration from '../helpers/delayForDuration.js';
 
 // const log = () => {
 //   return null
@@ -419,7 +419,7 @@ describe('disableLogs', () => {
       host: device.host.address
     };
 
-    const airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    const airConAccessory = new AirConditioner(log, config, platform);
     const { Characteristic } = platform.api.hap;
 
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 23);
@@ -487,7 +487,7 @@ describe('disableLogs', () => {
       host: device.host.address
     };
 
-    const airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    const airConAccessory = new AirConditioner(log, config, platform);
     const { Characteristic } = platform.api.hap;
 
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);

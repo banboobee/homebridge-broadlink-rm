@@ -1,8 +1,7 @@
+import AirConditioner from '../accessories/aircon.js';
+import Switch from '../accessories/switch.js';
 import { expect, describe, it, afterEach } from 'vitest';
-import { setup } from './helpers/setup.js';
-import { getAccessories } from './helpers/setup.js';
-import { MQTTpublish } from './helpers/setup.js';
-import { MQTTtest } from './helpers/setup.js';
+import { setup, getAccessories, MQTTpublish, MQTTtest } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -61,7 +60,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     expect(airConAccessory.config.turnOnWhenOff).to.equal(false);
     expect(airConAccessory.config.minimumAutoOnOffDuration).to.equal(120);
@@ -97,7 +96,7 @@ describe('airConAccessory', async function() {
       replaceAutoMode: 'heat'
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     expect(airConAccessory.config.turnOnWhenOff).to.equal(true);
     expect(airConAccessory.config.minimumAutoOnOffDuration).to.equal(60);
@@ -125,7 +124,7 @@ describe('airConAccessory', async function() {
     };
     delete config.data;
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set heat
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 20);
@@ -144,7 +143,7 @@ describe('airConAccessory', async function() {
       logLevel: 'info',
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set heat
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 20);
@@ -261,7 +260,7 @@ describe('airConAccessory', async function() {
         }
       },
     };
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config1, platform);
+    airConAccessory = new AirConditioner(log, config1, platform);
     await delayForDuration(0.1);
 
     const config2 = {
@@ -270,7 +269,7 @@ describe('airConAccessory', async function() {
       // mqttURL: "mqtt://localhost",
       mqttTopic:"homebridge-broadlink-rm/UT/x",         // NO ERROR
     };
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config2, platform);
+    airConAccessory = new AirConditioner(log, config2, platform);
     await delayForDuration(0.1);
 
     const config3 = {
@@ -298,7 +297,7 @@ describe('airConAccessory', async function() {
         }
       ],
     };
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config3, platform);
+    airConAccessory = new AirConditioner(log, config3, platform);
     await delayForDuration(0.1);
 
     const config4 = {
@@ -312,7 +311,7 @@ describe('airConAccessory', async function() {
         topic: "homebridge-broadlink-rm/UT/weather"
       }
     };
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config4, platform);
+    airConAccessory = new AirConditioner(log, config4, platform);
     await delayForDuration(0.1);
   });
 
@@ -325,7 +324,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set air-con mode to "auto"
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.AUTO);
@@ -348,7 +347,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set air-con mode to "auto"
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.AUTO);
@@ -379,7 +378,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set air-con mode to "heat"
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
@@ -399,7 +398,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set air-con mode to "cool"
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.COOL);
@@ -420,7 +419,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set temperature
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
@@ -442,7 +441,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set temperature
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.COOL);
@@ -465,7 +464,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set missing temperature
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
@@ -487,7 +486,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set missing temperature
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.COOL);
@@ -509,7 +508,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set missing temperature
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.COOL);
@@ -531,7 +530,7 @@ describe('airConAccessory', async function() {
       turnOnWhenOff: true
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set temperature
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
@@ -553,7 +552,7 @@ describe('airConAccessory', async function() {
       allowResend: true
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set heat
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
@@ -611,7 +610,7 @@ describe('airConAccessory', async function() {
       allowResend: false
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set heat
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
@@ -670,7 +669,7 @@ describe('airConAccessory', async function() {
       minimumAutoOnOffDuration: 1
     };
 
-    new platform.classTypes['air-conditioner'](log, config, platform);
+    new AirConditioner(log, config, platform);
 
     device.sendFakeOnCallback('temperature', 17)
 
@@ -717,7 +716,7 @@ describe('airConAccessory', async function() {
       minimumAutoOnOffDuration: 1
     };
 
-    new platform.classTypes['air-conditioner'](log, config, platform);
+    new AirConditioner(log, config, platform);
 
     device.sendFakeOnCallback('temperature', 28)
 
@@ -763,7 +762,7 @@ describe('airConAccessory', async function() {
       pseudoDeviceTemperature: 10
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     airConAccessory.getCurrentTemperature();
 
@@ -787,7 +786,7 @@ describe('airConAccessory', async function() {
       temperatureAdjustment: 10
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     await delayForDuration(0.1);
 
@@ -808,7 +807,7 @@ describe('airConAccessory', async function() {
       temperatureAdjustment: -10
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     await delayForDuration(0.1);
 
@@ -829,7 +828,7 @@ describe('airConAccessory', async function() {
       replaceAutoMode: 'heat'
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set air-con mode to "auto"
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.AUTO);
@@ -857,8 +856,8 @@ describe('airConAccessory', async function() {
       name: 'Air-Con Auto'
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
-    const switchAccessory = new platform.classTypes['switch'](log, switchConfig, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
+    const switchAccessory = new Switch(log, switchConfig, platform);
 
     airConAccessory.updateAccessories([ switchAccessory ]);
 
@@ -874,7 +873,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     device.setFailureResponseOnSendData('always');
 
     // Set temperature
@@ -968,7 +967,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     device.sendFakeOnCallback('temperature', 25)
 
     // Set air-con mode to "heat"
@@ -1038,7 +1037,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     device.sendFakeOnCallback('temperature', 25)
 
     // Set air-con mode to "cool"
@@ -1087,7 +1086,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'targetTemperature', 20);
@@ -1133,7 +1132,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'targetTemperature', 20);
@@ -1170,7 +1169,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'x', '{\\"temperature\\":20.5,\\"humidity\\":59}');
@@ -1210,7 +1209,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'x', '{\\"temp\\":20.5,\\"relativehumidity\\":59}');
@@ -1254,7 +1253,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'temperature', '{\\"temperature\\":20.5,\\"humidity\\":59}');
@@ -1300,7 +1299,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'weather', '{\\"x\\":20.5,\\"y\\":59}');
@@ -1344,7 +1343,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     MQTTpublish(log, 'temperature', 20.5);
@@ -1367,7 +1366,7 @@ describe('airConAccessory', async function() {
       ...defaultConfig
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
 
     // Set temperature
     airConAccessory.serviceManager.updateCharacteristic(Characteristic.StatusActive, false);
@@ -1408,7 +1407,7 @@ describe('airConAccessory', async function() {
       host: device.host.address
     };
 
-    airConAccessory = new platform.classTypes['air-conditioner'](log, config, platform);
+    airConAccessory = new AirConditioner(log, config, platform);
     await delayForDuration(0.1);
 
     // Scene OFF (iOS 18 prior)

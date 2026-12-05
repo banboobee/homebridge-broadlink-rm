@@ -1,3 +1,4 @@
+import Fan from '../accessories/fan.js';
 import { expect, describe, it } from 'vitest';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
@@ -37,7 +38,7 @@ describe('fanAccessory', () => {
       host: device.host.address,
     }
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.Active, true)
     await delayForDuration(.1);
     
@@ -65,7 +66,7 @@ describe('fanAccessory', () => {
       host: device.host.address,
     }
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
 
     // Turn On Fan
     fanAccessory.serviceManager.setCharacteristic(Characteristic.Active, true)
@@ -97,7 +98,7 @@ describe('fanAccessory', () => {
       ...defaultConfig,
     }
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.RotationSpeed, 20)
     await delayForDuration(.1);
     
@@ -125,7 +126,7 @@ describe('fanAccessory', () => {
     
     
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.RotationSpeed, 32)
     await delayForDuration(.1);
     
@@ -151,7 +152,7 @@ describe('fanAccessory', () => {
       ...defaultConfig,
     }
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.RotationSpeed, 36)
     await delayForDuration(.1);
     
@@ -179,7 +180,7 @@ describe('fanAccessory', () => {
     
     
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.SwingMode, 1)
     await delayForDuration(.1);
     
@@ -205,7 +206,7 @@ describe('fanAccessory', () => {
       ...defaultConfig,
     }
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
 
     // Turn On Swing Mode
     fanAccessory.serviceManager.setCharacteristic(Characteristic.SwingMode, 1)
@@ -239,7 +240,7 @@ describe('fanAccessory', () => {
       hideSwingMode: true,
     };
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
 
     // Attempt To Turn On Swing Mode
     fanAccessory.serviceManager.setCharacteristic(Characteristic.SwingMode, 1)
@@ -261,7 +262,7 @@ describe('fanAccessory', () => {
       ...defaultConfig,
     };
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.RotationDirection, 0);
     await delayForDuration(.1);
     
@@ -287,7 +288,7 @@ describe('fanAccessory', () => {
       ...defaultConfig
     }
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
 
     // Turn On Swing Mode
     fanAccessory.serviceManager.setCharacteristic(Characteristic.RotationDirection, 0)
@@ -324,7 +325,7 @@ describe('fanAccessory', () => {
       hideRotationDirection: true,
     }
     
-    const fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    const fanAccessory = new Fan(log, config, platform);
 
     // Attempt To Set Rotation Direction To Clockwise
     fanAccessory.serviceManager.setCharacteristic(Characteristic.RotationDirection, 1)
@@ -351,14 +352,14 @@ describe('fanAccessory', () => {
     let fanAccessory
 
     // Turn On Fan
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.Active, true)
     expect(fanAccessory.state.switchState).to.equal(true);
 
     await delayForDuration(.1);
 
     // Should still be on when loading within a new instance
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     expect(fanAccessory.state.switchState).to.equal(true);
     
     // Turn Off Fan
@@ -366,7 +367,7 @@ describe('fanAccessory', () => {
     expect(fanAccessory.state.switchState).to.equal(false);
 
     // Should still be off when loading within a new instance
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     expect(fanAccessory.state.switchState).to.equal(false);
   });
 
@@ -383,12 +384,12 @@ describe('fanAccessory', () => {
     let fanAccessory
 
     // Turn On Fan
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.Active, true)
     expect(fanAccessory.state.switchState).to.equal(true);
 
     // Should be off again with a new instance
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     expect(fanAccessory.state.switchState).to.equal(undefined);
   });
 
@@ -409,7 +410,7 @@ describe('fanAccessory', () => {
     let fanAccessory
 
     // Turn On Fan
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.Active, true)
     expect(fanAccessory.state.switchState).to.equal(true);
 
@@ -419,7 +420,7 @@ describe('fanAccessory', () => {
     device.resetSentHexCodes()
 
     // Should be on still with a new instance
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     expect(fanAccessory.state.switchState).to.equal(true);
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay
@@ -452,7 +453,7 @@ describe('fanAccessory', () => {
     let fanAccessory
 
     // Turn On Fan
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     fanAccessory.serviceManager.setCharacteristic(Characteristic.Active, true)
     expect(fanAccessory.state.switchState).to.equal(true);
 
@@ -462,7 +463,7 @@ describe('fanAccessory', () => {
     device.resetSentHexCodes()
 
     // Should be on still with a new instance
-    fanAccessory = new platform.classTypes['fan'](log, config, platform);
+    fanAccessory = new Fan(log, config, platform);
     expect(fanAccessory.state.switchState).to.equal(true);
 
     // We should find that setCharacteristic has not been called after a duration of resendHexAfterReloadDelay

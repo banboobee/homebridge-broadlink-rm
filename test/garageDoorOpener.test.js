@@ -1,3 +1,4 @@
+import GarageDoorOpener from '../accessories/garageDoorOpener.js';
 import { expect, describe, it } from 'vitest';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
@@ -29,7 +30,7 @@ describe('doorAccessory', () => {
       closeDuration: 0.2
     }
     
-    const doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    const doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
 
     // Closing
@@ -56,7 +57,7 @@ describe('doorAccessory', () => {
       openDuration: 0.2
     }
     
-    const doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    const doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     await delayForDuration(.1);
 
@@ -121,7 +122,7 @@ describe('doorAccessory', () => {
       autoCloseDelay: 0.2
     }
     
-    const doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    const doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
 
     // Closing
@@ -181,7 +182,7 @@ describe('doorAccessory', () => {
     let doorAccessory
 
     // Close
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
 
@@ -191,7 +192,7 @@ describe('doorAccessory', () => {
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
 
     // Should still be closed when loading within a new instance
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
     
@@ -204,7 +205,7 @@ describe('doorAccessory', () => {
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.OPEN);
 
     // Should still be opened when loading within a new instance
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.OPEN);
   });
@@ -225,7 +226,7 @@ describe('doorAccessory', () => {
     let doorAccessory
 
     // Close
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
 
@@ -233,7 +234,7 @@ describe('doorAccessory', () => {
     await delayForDuration(0.3);
 
     // Should be opened again with a new instance
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(undefined);
   });
 
@@ -256,7 +257,7 @@ describe('doorAccessory', () => {
     let doorAccessory
 
     // Close
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
 
@@ -270,7 +271,7 @@ describe('doorAccessory', () => {
     device.resetSentHexCodes();
     
     // Should be closed with a new instance
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
 
@@ -308,7 +309,7 @@ describe('doorAccessory', () => {
     let doorAccessory
 
     // Close
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
 
@@ -322,7 +323,7 @@ describe('doorAccessory', () => {
     device.resetSentHexCodes();
     
     // Should be closed with a new instance
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
 
@@ -358,7 +359,7 @@ describe('doorAccessory', () => {
     let doorAccessory
   
     // Close
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.CurrentDoorState, Characteristic.CurrentDoorState.OPEN);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
@@ -376,7 +377,7 @@ describe('doorAccessory', () => {
     expect(doorAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
     
     // Should be closed with a new instance
-    doorAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.OPEN);
     expect(doorAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.UNSECURED);
@@ -400,7 +401,7 @@ describe('doorAccessory', () => {
 
     
     
-    const lockAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    const lockAccessory = new GarageDoorOpener(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
 
     await delayForDuration(.1);
@@ -430,7 +431,7 @@ describe('doorAccessory', () => {
       persistState: false
     }
 
-    const lockAccessory = new platform.classTypes['garage-door-opener'](log, config, platform);
+    const lockAccessory = new GarageDoorOpener(log, config, platform);
 
     // Lock
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
