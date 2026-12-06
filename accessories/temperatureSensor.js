@@ -1,5 +1,5 @@
 import AirconAccessory from './aircon.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class TemperatureSensorAccessory extends AirconAccessory {
 

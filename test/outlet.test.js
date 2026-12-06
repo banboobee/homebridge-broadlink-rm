@@ -12,6 +12,13 @@ vi.mock('../helpers/ping.js', () => {
   };
 });
 
+const FakeServiceManager = await vi.hoisted(async () => {
+  return await import('./helpers/fakeServiceManager.js');
+});
+vi.mock('../helpers/serviceManager.js', () => {
+  return FakeServiceManager;
+});
+
 // TODO: Check actual sending of a hex code
 
 describe('outletAccessory', () => {

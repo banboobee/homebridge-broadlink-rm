@@ -1,5 +1,5 @@
 import FanAccessory from './fan.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class AirPurifierAccessory extends FanAccessory {
 

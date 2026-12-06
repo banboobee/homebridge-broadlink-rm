@@ -12,6 +12,13 @@ vi.mock('../helpers/ping.js', () => {
   };
 });
 
+const FakeServiceManager = await vi.hoisted(async () => {
+  return await import('./helpers/fakeServiceManager.js');
+});
+vi.mock('../helpers/serviceManager.js', () => {
+  return FakeServiceManager;
+});
+
 const data = {
   on: 'ON',
   off: 'OFF',

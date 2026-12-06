@@ -1,8 +1,15 @@
 import AirConditioner from '../accessories/aircon.js';
-import { expect, describe, it } from 'vitest';
+import { expect, describe, it, vi } from 'vitest';
 import { setup, getAccessories } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
+
+const FakeServiceManager = await vi.hoisted(async () => {
+  return await import('./helpers/fakeServiceManager.js');
+});
+vi.mock('../helpers/serviceManager.js', () => {
+  return FakeServiceManager;
+});
 
 // const log = () => {
 //   return null

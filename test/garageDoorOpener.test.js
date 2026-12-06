@@ -1,7 +1,14 @@
 import GarageDoorOpener from '../accessories/garageDoorOpener.js';
-import { expect, describe, it } from 'vitest';
+import { expect, describe, it, vi } from 'vitest';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
+
+const FakeServiceManager = await vi.hoisted(async () => {
+  return await import('./helpers/fakeServiceManager.js');
+});
+vi.mock('../helpers/serviceManager.js', () => {
+  return FakeServiceManager;
+});
 
 const data = {
   open: 'OPEN_HEX',

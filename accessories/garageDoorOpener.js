@@ -1,6 +1,6 @@
 import delayForDuration from '../helpers/delayForDuration.js';
 import BroadlinkRMAccessory from './accessory.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 
 class GarageDoorOpenerAccessory extends BroadlinkRMAccessory {

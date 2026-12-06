@@ -1,5 +1,5 @@
 import BroadlinkRMAccessory from './accessory.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 import * as persistentState from '../base/helpers/persistentState.js';
 
 class SpeakerAccessory extends BroadlinkRMAccessory {

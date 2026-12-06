@@ -1,5 +1,12 @@
-import { expect, describe, it } from 'vitest';
+import { expect, describe, it, vi } from 'vitest';
 import { getAccessories } from './helpers/setup.js';
+
+const FakeServiceManager = await vi.hoisted(async () => {
+  return await import('./helpers/fakeServiceManager.js');
+});
+vi.mock('../helpers/serviceManager.js', () => {
+  return FakeServiceManager;
+});
 
 describe('learnAccessories', () => {
 

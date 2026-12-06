@@ -1,7 +1,14 @@
 import DiscoverDevice from '../accessories/discoverDevice.js';
-import { expect, describe, it } from 'vitest';
+import { expect, describe, it, vi } from 'vitest';
 import { setup, getDevices } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
+
+const FakeServiceManager = await vi.hoisted(async () => {
+  return await import('./helpers/fakeServiceManager.js');
+});
+vi.mock('../helpers/serviceManager.js', () => {
+  return FakeServiceManager;
+});
 
 describe('Broadlink device', () => {
 

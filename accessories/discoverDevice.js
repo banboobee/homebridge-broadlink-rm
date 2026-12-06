@@ -1,6 +1,6 @@
 import { broadlink, discoverDevices, discoveredDevices } from '../helpers/getDevice.js';
 import BroadlinkRMAccessory from './accessory.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class DiscoverDeviceAccessory extends BroadlinkRMAccessory {
   static configKeys = {

@@ -5,7 +5,7 @@ import findKey from 'find-key';
 import delayForDuration from '../helpers/delayForDuration.js';
 import { getDevice } from '../helpers/getDevice.js';
 import BroadlinkRMAccessory from './accessory.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 // Initializing predefined constants based on homekit API
 // All temperature values passed and received from homekit API are defined in degree Celsius

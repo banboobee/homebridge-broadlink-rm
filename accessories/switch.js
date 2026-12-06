@@ -4,7 +4,7 @@ import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 import ping from '../helpers/ping.js';
 import arp from '../helpers/arp.js';
 import BroadlinkRMAccessory from './accessory.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class SwitchAccessory extends BroadlinkRMAccessory {
   static configKeys = {

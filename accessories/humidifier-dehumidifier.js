@@ -4,7 +4,7 @@ import findKey from 'find-key';
 import delayForDuration from '../helpers/delayForDuration.js';
 import { getDevice } from '../helpers/getDevice.js';
 import FanAccessory from './fan.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class HumidifierDehumidifierAccessory extends FanAccessory {
 

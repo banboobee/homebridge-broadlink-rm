@@ -5,7 +5,7 @@ import { Mutex } from 'await-semaphore';
 import delayForDuration from '../helpers/delayForDuration.js';
 import { getDevice } from '../helpers/getDevice.js';
 import BroadlinkRMAccessory from './accessory.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class AirConAccessory extends BroadlinkRMAccessory {
   static configKeys = {

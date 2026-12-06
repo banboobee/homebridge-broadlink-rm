@@ -1,64 +1,34 @@
 import { vi } from 'vitest';
-import FakeServiceManager from '../../helpers/serviceManager.js';
+import ServiceManager from '../../helpers/serviceManager.js';
 
-vi.mock('../../helpers/serviceManager.js', async (importOriginal) => {
-  const original = await importOriginal();
-  const ServiceManager = original.default
-
-  class FakseServiceManager  {
-    constructor(platform, name, serviceType) {
-      this.log = platform.log
-      this.names = {};
-      this.characteristics = {}
-      this.service = new FakeService(name, platform.log);
-    }
-
-    // clearRecordedSetCharacteristic = () => {
-    //   this.setCharacteristic.mockClear();
-    // }
-
-    hasRecordedSetCharacteristic = () => {
-      return !!this.setCharacteristic.mock.calls.length;
-    }
-
-    setCharacteristic = vi.fn(async (characteristic, value) => {
-      await super.setCharacteristic(characteristic, value);
-    })
-
-    refreshCharacteristicUI = (characteristic) => {
-      this.getCharacteristic(characteristic);
-    }
+class FakeServiceManager  {
+  constructor(platform, name, serviceType) {
+    this.log = platform.log
+    this.names = {};
+    this.characteristics = {}
+    this.service = new FakeService(name, platform.log);
   }
 
-  Object.setPrototypeOf(
-    FakseServiceManager.prototype,
-    ServiceManager.prototype
-  );
+  // clearRecordedSetCharacteristic = () => {
+  //   this.setCharacteristic.mockClear();
+  // }
 
-  return {
-    default: FakseServiceManager,
+  hasRecordedSetCharacteristic = () => {
+    return !!this.setCharacteristic.mock.calls.length;
   }
-})
 
-// class FakeServiceManager extends ServiceManager {
-//   static isUnitTest = true;
-//   constructor (platform, name, serviceType) {
-//     super(platform, name, serviceType)
+  setCharacteristic = vi.fn(async (characteristic, value) => {
+    await super.setCharacteristic(characteristic, value);
+  })
 
-//     this.service = new FakeService(name, platform.log);
-//     this.hasRecordedSetCharacteristic = false
-//   }
-
-//   clearRecordedSetCharacteristic () {
-//     this.hasRecordedSetCharacteristic = false
-//   }
-
-//   setCharacteristic = async (characteristic, value) => {
-//     this.hasRecordedSetCharacteristic = true
-
-//     await super.setCharacteristic(characteristic, value);
-//   }
-// }
+  refreshCharacteristicUI = (characteristic) => {
+    this.getCharacteristic(characteristic);
+  }
+}
+Object.setPrototypeOf(
+  FakeServiceManager.prototype,
+  ServiceManager.prototype
+);
 
 class FakeService {
 

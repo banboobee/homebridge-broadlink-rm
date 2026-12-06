@@ -1,5 +1,5 @@
 import SwitchAccessory from './switch.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class OutletAccessory extends SwitchAccessory {
 

@@ -2,7 +2,7 @@ import { assert } from 'chai';
 import delayForDuration from '../helpers/delayForDuration.js';
 import catchDelayCancelError from '../helpers/catchDelayCancelError.js';
 import BroadlinkRMAccessory from './accessory.js';
-import ServiceManager from '#ServiceManager';
+import ServiceManager from '../helpers/serviceManager.js';
 
 class WindowCoveringAccessory extends BroadlinkRMAccessory {
 
