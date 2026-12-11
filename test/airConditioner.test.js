@@ -1,6 +1,6 @@
+import { expect, describe, it, vi, afterEach } from 'vitest';
 import AirConditioner from '../accessories/aircon.js';
 import Switch from '../accessories/switch.js';
-import { expect, describe, it, vi, afterEach } from 'vitest';
 import { setup, getAccessories, MQTTpublish, MQTTtest } from './helpers/setup.js';
 import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
@@ -11,6 +11,17 @@ const FakeServiceManager = await vi.hoisted(async () => {
 vi.mock('../helpers/serviceManager.js', () => {
   return FakeServiceManager;
 });
+
+import { getDevice } from '../helpers/getDevice.js'; // just fix the lint error
+vi.spyOn(AirConditioner.prototype, 'monitorTemperature').mockImplementationOnce(
+  async function() {
+    if (!this.pseudoDeviceTemperature) {
+      const { host, log } = this;
+      const device = getDevice(host, log);
+      device.on('temperature', this.onTemperature.bind(this));
+    }
+  }
+);
 
 const data = {
   on: 'ON',
