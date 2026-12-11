@@ -43,7 +43,7 @@ class HumiditySensorAccessory extends HumidifierAccessory {
     device.checkHumidity();
 
     this.updateHumidityUI();
-    if (!config.isUnitTest) {setInterval(this.updateHumidityUI.bind(this), config.humidityUpdateFrequency * 1000)}
+    setInterval(this.updateHumidityUI.bind(this), config.humidityUpdateFrequency * 1000);
   }
 
   //Method inhertied but not required

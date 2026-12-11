@@ -544,7 +544,7 @@ class HeaterCoolerAccessory extends BroadlinkRMAccessory {
     device.checkTemperature();
 
     this.updateTemperatureUI();
-    if (!config.isUnitTest) {setInterval(this.updateTemperatureUI.bind(this), config.temperatureUpdateFrequency * 1000)}
+    setInterval(this.updateTemperatureUI.bind(this), config.temperatureUpdateFrequency * 1000);
   }
 
   onTemperature(temperature, humidity) {
