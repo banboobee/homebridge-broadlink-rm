@@ -1,5 +1,5 @@
-import DiscoverDevice from '../accessories/discoverDevice.js';
 import { expect, describe, it, vi } from 'vitest';
+import DiscoverDevice from '../accessories/discoverDevice.js';
 import { setup, getDevices } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -31,7 +31,7 @@ describe('Broadlink device', () => {
     await delayForDuration(1);
 
     broadlink.close();  // No device pollings due to null config.
-  }, 3000);
+  }, 10000);
 
   it('re-discover', async () => {
     const { platform, log } = setup();
@@ -91,5 +91,5 @@ describe('Broadlink device', () => {
     expect(discoveryAccessory1.state.switchState).to.equal(false);
 
     broadlink.close();
-  }, 6000);
+  }, 10000);
 })

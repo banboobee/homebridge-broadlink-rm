@@ -1,6 +1,6 @@
+import { expect, describe, it, vi } from 'vitest';
 import WindowCovering from '../accessories/windowCovering.js';
 import Window from '../accessories/window.js';
-import { expect, describe, it, vi } from 'vitest';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -92,13 +92,12 @@ describe('windowAccessory', () => {
     await delayForDuration(.1);
     expect(windowAccessory.state.currentPosition).to.equal(60);
 
-    // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'OPEN', 'CLOSE', 'STOP' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check the number of sent codes
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(4);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(4);
+    expect(device.sendData.mock.calls[0][2]).toBe('OPEN');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
+    expect(device.sendData.mock.calls[2][2]).toBe('CLOSE');
+    expect(device.sendData.mock.calls[3][2]).toBe('STOP');
   }, 6000);
 })
 
@@ -208,15 +207,11 @@ describe('windowCoveringAccessory', () => {
     await delayForDuration(.1);
     expect(windowCoveringAccessory.state.currentPosition).to.equal(50);
 
-    // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'OPEN', 'STOP' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check the number of sent codes
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('OPEN');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
   }, 6000);
-
 
   // Open blinds to 20% then 50%
   it('0% -> 20% -> 50%', async () => {
@@ -264,15 +259,13 @@ describe('windowCoveringAccessory', () => {
     await delayForDuration(.1);
     expect(windowCoveringAccessory.state.currentPosition).to.equal(50);
 
-    // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'OPEN', 'STOP' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check the number of sent codes
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(4);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(4);
+    expect(device.sendData.mock.calls[0][2]).toBe('OPEN');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
+    expect(device.sendData.mock.calls[2][2]).toBe('OPEN');
+    expect(device.sendData.mock.calls[3][2]).toBe('STOP');
   }, 6000);
-
 
   // Open blinds to 90% then close to 50%
   it('0% -> 90% -> 60%', async () => {
@@ -326,13 +319,12 @@ describe('windowCoveringAccessory', () => {
     await delayForDuration(.1);
     expect(windowCoveringAccessory.state.currentPosition).to.equal(60);
 
-    // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'OPEN', 'CLOSE', 'STOP' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check the number of sent codes
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(4);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(4);
+    expect(device.sendData.mock.calls[0][2]).toBe('OPEN');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
+    expect(device.sendData.mock.calls[2][2]).toBe('CLOSE');
+    expect(device.sendData.mock.calls[3][2]).toBe('STOP');
   }, 6000);
 
   // Test initialDelay
@@ -366,11 +358,9 @@ describe('windowCoveringAccessory', () => {
 
     // Ensure `initialDelay` has been taken into account by checking that no hex codes have
     // been sent yet.
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(0);
+    expect(device.sendData.mock.calls.length).toBe(0);
 
   }, 6000);
-
 
   // Open blinds to 100%
   it('0% -> 100%', async () => {
@@ -405,15 +395,11 @@ describe('windowCoveringAccessory', () => {
 
     await delayForDuration(.1);
 
-    // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'OPEN_COMPLETELY', 'STOP' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check the number of sent codes
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('OPEN_COMPLETELY');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
   }, 6000);
-
 
   // Open blinds to 0%
   it('0% -> 100% -> 0%', async () => {
@@ -448,13 +434,10 @@ describe('windowCoveringAccessory', () => {
 
     await delayForDuration(.1);
 
-    // Check hex code was sent
-    let hasSentCodes = device.hasSentCodes([ 'OPEN_COMPLETELY', 'STOP' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check the number of sent codes
-    let sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('OPEN_COMPLETELY');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
 
     // Set Blinds to 0%
     windowCoveringAccessory.serviceManager.setCharacteristic(Characteristic.TargetPosition, 0);
@@ -465,14 +448,12 @@ describe('windowCoveringAccessory', () => {
 
     await delayForDuration(.1);
 
-    // Check hex code was sent
-    hasSentCodes = device.hasSentCodes([ 'OPEN_COMPLETELY', 'STOP', 'CLOSE_COMPLETELY' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check the number of sent codes
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(4);
-
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(4);
+    expect(device.sendData.mock.calls[0][2]).toBe('OPEN_COMPLETELY');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
+    expect(device.sendData.mock.calls[2][2]).toBe('CLOSE_COMPLETELY');
+    expect(device.sendData.mock.calls[3][2]).toBe('STOP');
   }, 6000);
 
 })

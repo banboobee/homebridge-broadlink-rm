@@ -14,35 +14,9 @@ class FakeDevice {
 
     this.isUnitTestDevice = true;
 
-    this.resetSentHexCodes();
-
     this.log = log;
 
-    this.failureResponseOnSendData = null;
-  }
-
-  resetSentHexCodes () {
-    this.sendData.mockClear();
-  }
-
-  getSentHexCodeCount () {
-    return this.sendData.mock.calls.length;
-  }
-
-  hasSentCode (hexCode) {
-    return !!this.sendData.mock.calls.find(x => x[2] === hexCode);
-  }
-
-  hasSentCodes (hexCodes) {
-    let hasSentCodes = true;
-
-    hexCodes.forEach((hexCode) => {
-      if (!this.sendData.mock.calls.find(x => x[2] === hexCode)) {
-        hasSentCodes = false;
-      }
-    })
-
-    return hasSentCodes;
+    this.failureResponseOnSendData = undefined;
   }
 
   sendData = vi.fn((hexBufferData, debug, originalHexString) => {

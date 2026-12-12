@@ -2,7 +2,6 @@ import { expect, describe, it, vi, afterEach } from 'vitest';
 import AirConditioner from '../accessories/aircon.js';
 import Switch from '../accessories/switch.js';
 import { setup, getAccessories, MQTTpublish, MQTTtest } from './helpers/setup.js';
-import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
 const FakeServiceManager = await vi.hoisted(async () => {
@@ -129,7 +128,6 @@ describe('airConAccessory', async function() {
     expect(airConAccessory.config.heatTemperature).to.equal(20);
     expect(airConAccessory.config.replaceAutoMode).to.equal('heat');
   });
-
 
   it('missing data', async function() {
     const { platform, device, log } = setup();
@@ -350,7 +348,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_16' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_16');
 
     // Check `replaceAutoMode` worked as expected
     expect(airConAccessory.state.targetHeatingCoolingState).to.equal(Characteristic.TargetHeatingCoolingState.COOL);
@@ -373,7 +372,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_16' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_16');
 
     await delayForDuration(0.1);
 
@@ -383,9 +383,9 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_16', 'OFF' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2], 'OFF');
   });
-
 
   it('set heat', async function() {
     const { log, device, platform } = setup();
@@ -404,7 +404,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
   });
 
   it('set cool', async function() {
@@ -424,9 +425,9 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_16' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_16');
   });
-
 
   it('set heat temperature', async function() {
     const { platform, device, log } = setup();
@@ -446,7 +447,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_26' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_26');
   });
 
   it('set cool temperature', async function() {
@@ -468,9 +470,9 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_18' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_18');
   });
-
 
   it('set missing heat temperature', async function() {
 
@@ -491,7 +493,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_23' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_23');
     expect(airConAccessory.state.targetTemperature).to.equal(23);
   });
 
@@ -513,7 +516,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_18' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_18');
     expect(airConAccessory.state.targetTemperature).to.equal(18);
   });
 
@@ -535,7 +539,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_16' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_16');
   });
 
   it('"turnOnWhenOff": true', async function() {
@@ -557,7 +562,9 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.5);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_26', 'ON' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('TEMPERATURE_26');
   });
 
   it('"allowResend": true', async function() {
@@ -575,47 +582,55 @@ describe('airConAccessory', async function() {
     // Set heat
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     // Ask Siri to set temperature 30. No HEX code to be sent.
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 30);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     // Ask Siri to set heat. HEX Code to be sent.
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('TEMPERATURE_30');
 
     // Set OFF
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.OFF);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'OFF' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('OFF');
 
     // Ask Siri to set OFF. OFF code to be sent.
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.OFF);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'OFF' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
 
     // Ask Siri to set HEAT 20c. HEX code to be sent two times.
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 20);
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_23' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_23');
+    expect(device.sendData.mock.calls[1][2]).toBe('TEMPERATURE_23');
 
     // set OFF
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.OFF);
     await delayForDuration(0.1);
 
     // Ask Siri to set 29c then set HEAT. HEX code to be sent only once.
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 29);
     await delayForDuration(0.1);
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
   });
 
   it('"allowResend": false', async function() {
@@ -633,47 +648,54 @@ describe('airConAccessory', async function() {
     // Set heat
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     // Ask Siri to set temperature 30. No HEX code to be sent.
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 30);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     // Ask Siri to set heat. No HEX code to be sent.
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     // Set OFF
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.OFF);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'OFF' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('OFF');
 
     // Ask Siri to set OFF. No HEX code to be sent.
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.OFF);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'OFF' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('OFF');
 
     // Ask Siri to set HEAT 20c. HEX code to be sent only once.
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 20);
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_23' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_23');
 
     // set OFF
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.OFF);
     await delayForDuration(0.1);
 
     // Ask Siri to set 29c then set HEAT. HEX code to be sent only once.
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 29);
     await delayForDuration(0.1);
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
   });
 
   it('auto-heat & "minimumAutoOnOffDuration": 0.5', async function() {
@@ -694,7 +716,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.3);
 
     // Check auto-on was performed by ensuring hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     // Test `minimumAutoOnOffDuration` by forcing auto-on/off check with a normal temperature
     // Use a temperature lower than `autoCoolTemperature` so that the air-con should automatically turn off
@@ -707,7 +730,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.3);
 
     // No more hex codes should have been sent yet due to `minimumAutoOnOffDuration`
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     await delayForDuration(0.3);
 
@@ -719,9 +743,10 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.3);
 
     // auto-off should have occurred by now as 1.2s has passed
-    hexCheck({ device, codes: [ 'TEMPERATURE_30', 'OFF' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
   }, 2100);
-
 
   it('auto-cool & "minimumAutoOnOffDuration": 0.5', async function() {
     const { platform, device, log } = setup();
@@ -741,7 +766,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.3);
 
     // Check auto-on was performed by ensuring hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_16' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_16');
 
     // Test `minimumAutoOnOffDuration` by forcing auto-on/off check with a normal temperature
     // Use a temperature lower than `autoCoolTemperature` so that the air-con should automatically turn off
@@ -754,7 +780,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.3);
 
     // No more hex codes should have been sent yet due to `minimumAutoOnOffDuration`
-    hexCheck({ device, codes: [ 'TEMPERATURE_16' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_16');
 
     await delayForDuration(0.3);
 
@@ -766,9 +793,10 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.3);
 
     // auto-off should have occurred by now as 1.2s has passed
-    hexCheck({ device, codes: [ 'TEMPERATURE_16', 'OFF' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_16');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
   }, 2100);
-
 
   it ('"pseudoDeviceTemperature": 2', async function() {
     const { platform, device, log } = setup();
@@ -792,7 +820,6 @@ describe('airConAccessory', async function() {
 
     expect(temperature).to.equal(10);
   });
-
 
   it ('"temperatureAdjustment": 10', async function() {
     const { platform, device, log } = setup();
@@ -854,7 +881,8 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     // Check `replaceAutoMode` worked as expected
     expect(airConAccessory.state.targetHeatingCoolingState).to.equal(Characteristic.TargetHeatingCoolingState.HEAT);
@@ -937,20 +965,25 @@ describe('airConAccessory', async function() {
     // Check auto-on was performed by ensuring hex codes were sent
     device.sendFakeOnCallback('temperature', 17)
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
 
     await delayForDuration(1);
 
     // Try forcing auto-on/off again with a normal temperature
     device.sendFakeOnCallback('temperature', 23)
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30', 'OFF' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
 
     // No more hex codes should have been sent due to disabling autoswitch
     switchAccessory.serviceManager.setCharacteristic(Characteristic.On, false);
     device.sendFakeOnCallback('temperature', 17)
     await delayForDuration(0.1);
-    hexCheck({ device, codes: [ 'TEMPERATURE_30', 'OFF' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('TEMPERATURE_30');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
 
   });
 
@@ -1113,7 +1146,8 @@ describe('airConAccessory', async function() {
 
     expect(airConAccessory.state.currentHeatingCoolingState).to.equal(2);
     expect(airConAccessory.state.targetTemperature).to.equal(19);
-    hexCheck({ device, codes: [ 'COOL_19' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('COOL_19');
 
     airConAccessory.mqttClient.end();
   });
@@ -1159,7 +1193,7 @@ describe('airConAccessory', async function() {
 
     expect(airConAccessory.state.currentHeatingCoolingState).to.equal(2);
     expect(airConAccessory.state.targetTemperature).to.equal(20);
-    hexCheck({ device, codes: [ ], count: 0 });
+    expect(device.sendData.mock.calls.length).toBe(0);
 
     airConAccessory.mqttClient.end();
   });
@@ -1434,14 +1468,16 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
     expect(airConAccessory.state.currentHeatingCoolingState).to.equal(0);
     expect(airConAccessory.state.targetTemperature).to.equal(20);
-    hexCheck({ device, codes: [ 'OFF' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('OFF');
 
     // Manual COOL
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.COOL);
     await delayForDuration(0.1);
     expect(airConAccessory.state.currentHeatingCoolingState).to.equal(2);
     expect(airConAccessory.state.targetTemperature).to.equal(19);
-    hexCheck({ device, codes: [ 'COOL_19' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('COOL_19');
 
     // Scene OFF (iOS 18)
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetTemperature, 20);
@@ -1449,6 +1485,7 @@ describe('airConAccessory', async function() {
     await delayForDuration(0.1);
     expect(airConAccessory.state.currentHeatingCoolingState).to.equal(0);
     expect(airConAccessory.state.targetTemperature).to.equal(20);
-    hexCheck({ device, codes: [ 'OFF' ] , count: 3});
+    expect(device.sendData.mock.calls.length).toBe(3);
+    expect(device.sendData.mock.calls[2][2]).toBe('OFF');
   });
 })

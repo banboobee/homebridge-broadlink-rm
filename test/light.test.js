@@ -1,7 +1,6 @@
-import Light from '../accessories/light.js';
 import { expect, describe, it, vi, afterEach } from 'vitest';
+import Light from '../accessories/light.js';
 import { setup, getAccessories, MQTTpublish, MQTTtest } from './helpers/setup.js';
-import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
 const FakeServiceManager = await vi.hoisted(async () => {
@@ -121,28 +120,22 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCode('ON');
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check that defaultBrightness was used (default 100);
     expect(lightAccessory.state.brightness).to.equal(100);
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'BRIGHTNESS40' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS40');
   }, 3000);
-
 
   // Light Turn On then Off
   it('turns off', async function() {
     const { platform, device, log } = setup();
     const { Characteristic } = platform.api.hap;
-
 
     const config = {
       ...defaultConfig,
@@ -162,15 +155,12 @@ describe('lightAccessory', async function() {
     await delayForDuration(0.2);
     expect(lightAccessory.state.switchState).to.equal(false);
 
-    // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes(['OFF', 'ON', 'BRIGHTNESS40' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(3);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(3);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS40');
+    expect(device.sendData.mock.calls[2][2]).toBe('OFF');
   });
-
 
   // Last Known Brightness
   it('"useLastKnownBrightness" : true', async function() {
@@ -192,16 +182,12 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.brightness).to.equal(20);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    let hasSentCodes = device.hasSentCodes([ 'ON', 'BRIGHTNESS20' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that 2 codes have been sent
-    let sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS20');
 
     // Turn Off Light
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, false);
@@ -209,12 +195,8 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(false);
 
     // Check hex code was sent
-    hasSentCodes = device.hasSentCodes(['OFF', 'ON', 'BRIGHTNESS20' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that 3 codes have been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(3);
+    expect(device.sendData.mock.calls.length).toBe(3);
+    expect(device.sendData.mock.calls[2][2]).toBe('OFF');
 
     // Turn On Light
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -225,10 +207,10 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.brightness).to.equal(20);
 
     // Check that all required codes have been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(5);
+    expect(device.sendData.mock.calls.length).toBe(5);
+    expect(device.sendData.mock.calls[3][2]).toBe('ON');
+    expect(device.sendData.mock.calls[4][2]).toBe('BRIGHTNESS20');
   });
-
 
   // Default Brightness
   it('"useLastKnownBrightness": false', async function() {
@@ -249,16 +231,12 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.brightness).to.equal(20);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    let hasSentCodes = device.hasSentCodes([ 'ON', 'BRIGHTNESS20' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    let sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS20');
 
     // Turn Off Light
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, false);
@@ -266,12 +244,8 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(false);
 
     // Check hex code was sent
-    hasSentCodes = device.hasSentCodes(['OFF', 'ON', 'BRIGHTNESS20' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(3);
+    expect(device.sendData.mock.calls.length).toBe(3);
+    expect(device.sendData.mock.calls[2][2]).toBe('OFF');
 
     // Turn On Light
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
@@ -279,15 +253,11 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(true);
     expect(lightAccessory.state.brightness).to.equal(100);
 
-    // Check hex code was sent
-    hasSentCodes = device.hasSentCodes(['OFF', 'ON', 'BRIGHTNESS20', 'BRIGHTNESS40' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that all required codes have been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(5);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(5);
+    expect(device.sendData.mock.calls[3][2]).toBe('ON');
+    expect(device.sendData.mock.calls[4][2]).toBe('BRIGHTNESS40');
   });
-
 
   // Auto Off
   it('"enableAutoOff": true, "onDuration": 1', async function() {
@@ -319,7 +289,6 @@ describe('lightAccessory', async function() {
     // Expecting "off" after 1.3s total
     expect(lightAccessory.state.switchState).to.equal(false);
   }, 4000);
-
 
   // Auto On
   it('"enableAutoOn": true, "offDuration": 1', async function() {
@@ -356,7 +325,6 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(true);
   }, 4000);
 
-
   // Set Brightness
   it('brightness set to 20', async function() {
     const { platform, device, log } = setup();
@@ -375,16 +343,12 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.brightness).to.equal(20);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'BRIGHTNESS20' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS20');
   });
 
   it('brightness set to 32 (closest 30)', async function() {
@@ -404,16 +368,12 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.brightness).to.equal(32);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'BRIGHTNESS30' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS30');
   });
 
   it('brightness set to 36 (closest 40)', async function() {
@@ -433,18 +393,13 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.brightness).to.equal(36);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'BRIGHTNESS40' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS40');
   });
-
 
   // Set HUE
   it('hue set to 20', async function() {
@@ -464,16 +419,12 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.hue).to.equal(20);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'HUE20' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('HUE20');
   });
 
   it('hue set to 32 (closest 30)', async function() {
@@ -493,16 +444,12 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.hue).to.equal(32);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'HUE30' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('HUE30');
   });
 
   it('hue set to 36 (closest 40)', async function() {
@@ -522,18 +469,13 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.hue).to.equal(36);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'HUE40' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('HUE40');
   });
-
 
   // onDelay
   it('"onDelay": 0.5', async function() {
@@ -553,36 +495,19 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.brightness).to.equal(20);
 
     // Check hex code was sent
-    let hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
-
-    // Check that only one code has been sent
-    let sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
 
     // Check onDelay some time after default (0.1) but before the config option
     // await delayForDuration(0.2);
-
-    // Check hex code was sent
-    hasSentCode = device.hasSentCodes([ 'ON' ]);
-    expect(hasSentCode).to.equal(true);
-
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
 
     // Wait for onDelay timeout (total 0.6s)
     await delayForDuration(0.4);
 
     // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'BRIGHTNESS20' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only two codes have been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS20');
   });
-
 
   // Persist State
   it('"persistState": true', async function() {
@@ -640,7 +565,6 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(undefined);
   });
 
-
   // Ensure the hex is resent after reload
   it('"resendHexAfterReload": true, "persistState": true', async function() {
     const { platform, device, log } = setup();
@@ -666,11 +590,10 @@ describe('lightAccessory', async function() {
     // Wait for resendHexAfterReloadDelay and onDelay
     await delayForDuration(0.3);
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Check that no code has been sent
-    let sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(0);
+    expect(device.sendData.mock.calls.length).toBe(0);
 
     // Should be on still with a new instance
     lightAccessory = new Light(log, config, platform);
@@ -682,18 +605,12 @@ describe('lightAccessory', async function() {
     // Wait for onDelay
     await delayForDuration(0.2);
 
-    expect(lightAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
+    expect(lightAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(3);
 
     // Check ON hex code was sent
-    const hasSentOnCode = device.hasSentCode('ON');
-    expect(hasSentOnCode).to.equal(true);
-
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    // expect(sentHexCodeCount).to.equal(2);    // including brightness?
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
   }, 2000);
-
 
   // Ensure the hex is not resent after reload
   it('"resendHexAfterReload": false, "persistState": true', async function() {
@@ -719,7 +636,7 @@ describe('lightAccessory', async function() {
     // Wait for resendHexAfterReloadDelay
     await delayForDuration(0.3);
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Should be on still with a new instance
     lightAccessory = new Light(log, config, platform);
@@ -727,15 +644,10 @@ describe('lightAccessory', async function() {
 
     // We should find that setCharacteristic has not been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3);
-    expect(lightAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
-
-    // Check ON hex code was not sent
-    const hasSentOnCode = device.hasSentCode('ON');
-    expect(hasSentOnCode).to.equal(false);
+    expect(lightAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(0);
 
     // Check that no code was sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(0);
+    expect(device.sendData.mock.calls.length).toBe(0);
   });
 
   it('ColorTemperature+/-, Brightness+/-', async function() {
@@ -781,7 +693,7 @@ describe('lightAccessory', async function() {
     lightAccessory.serviceManager.setCharacteristic(Characteristic.ColorTemperature, 140);
 
     await delayForDuration(1.3);
-    // device.resetSentHexCodes();
+    // device.sendData.mockClear();
 
     lightAccessory.serviceManager.setCharacteristic(Characteristic.Brightness, 70);
     await delayForDuration(0.1);
@@ -792,11 +704,11 @@ describe('lightAccessory', async function() {
     await delayForDuration(0.2);
     // No expected values due to random fails.
     // expect(lightAccessory.state.brightness).to.equal(90);
-    // hexCheck({ device,
-    //         codes: ['BRIGHTNESS-', 'BRIGHTNESS-',
-    //                 'BRIGHTNESS+', 'BRIGHTNESS+'
-    //                ],
-    //         count: 4});
+    // expect(device.sendData.mock.calls.length).toBe(4);
+    // expect(device.sendData.mock.calls[0][2]).toBe('BRIGHTNESS-');
+    // expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS-');
+    // expect(device.sendData.mock.calls[0][2]).toBe('BRIGHTNESS+');
+    // expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS+');
 
   }, 3000);
 
@@ -832,12 +744,9 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [
-        'ON', 'BRIGHTNESS5'
-      ],
-      count: 2
-    });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS5');
 
     lightAccessory.mqttClient.end();
   });
@@ -881,11 +790,7 @@ describe('lightAccessory', async function() {
     expect(lightAccessory.state.switchState).to.equal(true);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [
-      ],
-      count: 0
-    });
+    expect(device.sendData.mock.calls.length).toBe(0);
 
     lightAccessory.mqttClient.end();
   });
@@ -935,7 +840,6 @@ describe('lightAccessory', async function() {
     await delayForDuration(0.3);
     expect(accessories[0].state.switchState).to.equal(true);
 
-
     accessories[1].serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(0.3);
     expect(accessories[0].state.switchState).to.equal(false);
@@ -949,14 +853,13 @@ describe('lightAccessory', async function() {
     // await delayForDuration(0.9);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [
-        'ON@LIGHT1', 'BRIGHTNESS40@LIGHT1',
-        'ON@LIGHT2', 'BRIGHTNESS40@LIGHT2',
-        'ON@LIGHT1', 'BRIGHTNESS40@LIGHT1'
-      ],
-      count: 6
-    });
+    expect(device.sendData.mock.calls.length).toBe(6);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON@LIGHT1');
+    expect(device.sendData.mock.calls[1][2]).toBe('BRIGHTNESS40@LIGHT1');
+    expect(device.sendData.mock.calls[2][2]).toBe('ON@LIGHT2');
+    expect(device.sendData.mock.calls[3][2]).toBe('BRIGHTNESS40@LIGHT2');
+    expect(device.sendData.mock.calls[4][2]).toBe('ON@LIGHT1');
+    expect(device.sendData.mock.calls[5][2]).toBe('BRIGHTNESS40@LIGHT1');
   });
 
 })

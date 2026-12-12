@@ -1,7 +1,6 @@
-import TV from '../accessories/tv.js';
 import { expect, describe, it, vi, afterEach } from 'vitest';
+import TV from '../accessories/tv.js';
 import { setup, MQTTpublish, MQTTtest } from './helpers/setup.js';
-import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
 vi.mock('../helpers/ping.js', () => {
@@ -130,7 +129,8 @@ describe('TVAccessory', async function() {
     expect(TVAccessory.state.switchState).to.equal(true);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'ON' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
   });
 
   it('tun off', async function() {
@@ -147,7 +147,8 @@ describe('TVAccessory', async function() {
     expect(TVAccessory.state.switchState).to.equal(false);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'OFF' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('OFF');
   });
 
   it('Select source', async function() {
@@ -164,7 +165,8 @@ describe('TVAccessory', async function() {
     expect(TVAccessory.state.currentInput).to.equal(1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'Channel-A' ], count: 1 });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('Channel-A');
 
   });
 
@@ -204,12 +206,16 @@ describe('TVAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes:
-      ['PLAYPAUSE', 'EXIT', 'ARROWUP', 'ARROWDOWN',
-        'ARROWLEFT', 'ARROWRIGHT', 'SELECT', 'BACK',
-        'INFO'
-      ], count: 9
-    });
+    expect(device.sendData.mock.calls.length).toBe(9);
+    expect(device.sendData.mock.calls[0][2]).toBe('PLAYPAUSE');
+    expect(device.sendData.mock.calls[1][2]).toBe('EXIT');
+    expect(device.sendData.mock.calls[2][2]).toBe('ARROWUP');
+    expect(device.sendData.mock.calls[3][2]).toBe('ARROWDOWN');
+    expect(device.sendData.mock.calls[4][2]).toBe('ARROWLEFT');
+    expect(device.sendData.mock.calls[5][2]).toBe('ARROWRIGHT');
+    expect(device.sendData.mock.calls[6][2]).toBe('SELECT');
+    expect(device.sendData.mock.calls[7][2]).toBe('BACK');
+    expect(device.sendData.mock.calls[8][2]).toBe('INFO');
   });
 
   it('Volume', async function() {
@@ -235,10 +241,11 @@ describe('TVAccessory', async function() {
     expect(TVAccessory.state.volume).to.equal(50);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [ 'MUTE', 'MUTE', 'VOLUMEUP', 'VOLUMEDOWN' ],
-      count: 4
-    });
+    expect(device.sendData.mock.calls.length).toBe(4);
+    expect(device.sendData.mock.calls[0][2]).toBe('MUTE');
+    expect(device.sendData.mock.calls[1][2]).toBe('MUTE');
+    expect(device.sendData.mock.calls[2][2]).toBe('VOLUMEUP');
+    expect(device.sendData.mock.calls[3][2]).toBe('VOLUMEDOWN');
 
     TVAccessory.state.volume = 99;
     TVAccessory.speakerService.setCharacteristic(Characteristic.Volume, 120);
@@ -309,9 +316,12 @@ describe('TVAccessory', async function() {
     expect(TVAccessory.state.mute).to.equal(true);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'ON', 'Channel-B', 'MUTE' ], count: 3 });
+    expect(device.sendData.mock.calls.length).toBe(3);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('Channel-B');
+    expect(device.sendData.mock.calls[2][2]).toBe('MUTE');
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Should be on still with a new instance
     config = JSON.parse(JSON.stringify(defaultConfig));
@@ -340,7 +350,9 @@ describe('TVAccessory', async function() {
     await delayForDuration(0.1);
 
     // Check hex codes were sent
-    hexCheck({ device, codes: [ 'ON', 'Channel-B' ], count: 2 });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('Channel-B');
   });
 
   (MQTTready ? it : it.skip)('"mqttStateOnly": true', async function() {
@@ -405,15 +417,11 @@ describe('TVAccessory', async function() {
     expect(TVAccessory.state.currentInput).to.equal(3);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [
-        'ON',
-        'Channel-A',
-        'Channel-C',
-        'OFF'
-      ],
-      count: 4
-    });
+    expect(device.sendData.mock.calls.length).toBe(4);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('Channel-A');
+    expect(device.sendData.mock.calls[2][2]).toBe('Channel-C');
+    expect(device.sendData.mock.calls[3][2]).toBe('OFF');
 
     TVAccessory.mqttClient.end();
   });

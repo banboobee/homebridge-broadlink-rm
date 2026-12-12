@@ -9,14 +9,6 @@ class FakeServiceManager  {
     this.service = new FakeService(name, platform.log);
   }
 
-  // clearRecordedSetCharacteristic = () => {
-  //   this.setCharacteristic.mockClear();
-  // }
-
-  hasRecordedSetCharacteristic = () => {
-    return !!this.setCharacteristic.mock.calls.length;
-  }
-
   setCharacteristic = vi.fn(async (characteristic, value) => {
     await super.setCharacteristic(characteristic, value);
   })

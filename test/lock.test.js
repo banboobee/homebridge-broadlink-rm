@@ -1,5 +1,5 @@
-import Lock from '../accessories/lock.js';
 import { expect, describe, it, vi } from 'vitest';
+import Lock from '../accessories/lock.js';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -42,7 +42,6 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
   });
 
-
   // Locking -> Locked -> Unlocking -> Unlocked
   it('"unlockDuration": 0.2, locking -> locked -> unlocking -> unlocked', async () => {
     const { platform, device, log } = setup();
@@ -64,16 +63,9 @@ describe('lockAccessory', () => {
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     await delayForDuration(.1);
 
-
-    let sentHexCodeCount
-
     // Check hex code was sent
-    const hasSentLockCode = device.hasSentCode('LOCK_HEX');
-    expect(hasSentLockCode).to.equal(true);
-
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('LOCK_HEX');
 
     // Locking
     expect(lockAccessory.state.lockCurrentState).to.equal(undefined);
@@ -94,12 +86,8 @@ describe('lockAccessory', () => {
     await delayForDuration(.1);
 
     // Check hex sent
-    const hasSentUnlockCode = device.hasSentCode('UNLOCK_HEX');
-    expect(hasSentUnlockCode).to.equal(true);
-
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('UNLOCK_HEX');
 
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.UNSECURED);
@@ -111,7 +99,6 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.UNSECURED);
   });
-
 
   // Locking -> Locked -> Unlocking -> Unlocked -> Auto-locking -> Locked
   it('"autoLockDelay" : true, locking -> locked -> unlocking -> unlocked -> auto-locking -> locked', async () => {
@@ -173,7 +160,6 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
   }, 2100);
 
-
   // Persist State
   it('"persistState": true', async () => {
     const { platform, device, log } = setup();
@@ -223,7 +209,6 @@ describe('lockAccessory', () => {
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
   });
 
-
   it('"persistState": false', async () => {
     const { platform, device, log } = setup();
     const { Characteristic } = platform.api.hap;
@@ -254,7 +239,6 @@ describe('lockAccessory', () => {
     lockAccessory = new Lock(log, config, platform);
     expect(lockAccessory.state.lockTargetState).to.equal(undefined);
   });
-
 
   // Ensure the hex is resent after reload
   it('"resendHexAfterReload": true, "persistState": true', async () => {
@@ -287,7 +271,7 @@ describe('lockAccessory', () => {
     await delayForDuration(0.3);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Should be locked with a new instance
     lockAccessory = new Lock(log, config, platform);
@@ -296,17 +280,12 @@ describe('lockAccessory', () => {
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3)
-    expect(lockAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
+    expect(lockAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(2);
 
     // Check ON hex code was sent
-    const hasSentOnCode = device.hasSentCode('LOCK_HEX');
-    expect(hasSentOnCode).to.equal(true);
-
-    // Check that the code was sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('LOCK_HEX');
   });
-
 
   // Ensure the hex is not resent after reload
   it('"resendHexAfterReload": false, "persistState": true', async () => {
@@ -339,7 +318,7 @@ describe('lockAccessory', () => {
     await delayForDuration(0.3);
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Should be locked with a new instance
     lockAccessory = new Lock(log, config, platform);
@@ -348,17 +327,11 @@ describe('lockAccessory', () => {
 
     // We should find that setCharacteristic has not been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3);
-    expect(lockAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
+    expect(lockAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(0);
 
     // Check ON hex code was not sent
-    const hasSentOnCode = device.hasSentCode('LOCK_HEX');
-    expect(hasSentOnCode).to.equal(false);
-
-    // Check that no code was sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(0);
+    expect(device.sendData.mock.calls.length).toBe(0);
   });
-
 
   // Ensure correctReloadedState is working correctly
   it('correctReloadedState for interupted unlock - "persistState": true', async () => {
@@ -399,7 +372,6 @@ describe('lockAccessory', () => {
     // Cancel all timers
     lockAccessory.reset();
   });
-
 
   // Ensure correctReloadedState is working correctly
   it('correctReloadedState for interupted lock - "persistState": true', async () => {

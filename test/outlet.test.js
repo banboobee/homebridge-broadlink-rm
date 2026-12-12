@@ -1,5 +1,5 @@
-import Outlet from '../accessories/outlet.js';
 import { expect, describe, it, vi } from 'vitest';
+import Outlet from '../accessories/outlet.js';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -46,14 +46,9 @@ describe('outletAccessory', () => {
     expect(outletAccessory.state.switchState).to.equal(true);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCode('ON');
-    expect(hasSentCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
   });
-
 
   // Outlet Turn On then Off
   it('turns off', async () => {
@@ -71,7 +66,6 @@ describe('outletAccessory', () => {
       persistState: false
     }
 
-
     const outletAccessory = new Outlet(log, config, platform);
 
     // Turn On Outlet
@@ -84,15 +78,11 @@ describe('outletAccessory', () => {
     await delayForDuration(.1);
     expect(outletAccessory.state.switchState).to.equal(false);
 
-    // Check hex code was sent
-    const hasSentCode = device.hasSentCode('OFF');
-    expect(hasSentCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
   });
-
 
   // Auto Off
   it('"enableAutoOff": true, "onDuration": 1', async () => {
@@ -112,7 +102,6 @@ describe('outletAccessory', () => {
       onDuration: 1
     }
 
-
     const outletAccessory = new Outlet(log, config, platform);
 
     // Turn On Outlet
@@ -127,19 +116,11 @@ describe('outletAccessory', () => {
     // Expecting off after 1.1s total
     expect(outletAccessory.state.switchState).to.equal(false);
 
-    // Check ON hex code was sent
-    const hasSentOnCode = device.hasSentCode('ON');
-    expect(hasSentOnCode).to.equal(true);
-
-    // Check OFF hex code was sent
-    const hasSentOffCode = device.hasSentCode('OFF');
-    expect(hasSentOffCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    // Check hex code were sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
   }, 4000);
-
 
   // Auto On
   it('"enableAutoOn": true, "offDuration": 1', async () => {
@@ -159,7 +140,6 @@ describe('outletAccessory', () => {
       offDuration: 1
     }
 
-
     const outletAccessory = new Outlet(log, config, platform);
 
     // Turn On Outlet
@@ -178,19 +158,12 @@ describe('outletAccessory', () => {
     // Expecting on after 1.1s total
     expect(outletAccessory.state.switchState).to.equal(true);
 
-    // Check ON hex code was sent
-    const hasSentOnCode = device.hasSentCode('ON');
-    expect(hasSentOnCode).to.equal(true);
-
-    // Check OFF hex code was sent
-    const hasSentOffCode = device.hasSentCode('OFF');
-    expect(hasSentOffCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(3);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(3);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
+    expect(device.sendData.mock.calls[2][2]).toBe('ON');
   }, 4000);
-
 
   // Persist State
   it('"persistState": true', async () => {
@@ -245,7 +218,6 @@ describe('outletAccessory', () => {
     outletAccessory = new Outlet(log, config, platform);
     expect(outletAccessory.state.switchState).to.equal(undefined);
   });
-
 
   // IP Address used to for state
   it('"pingIPAddress": "192.168.1.1", host up', async () => {
@@ -304,7 +276,7 @@ describe('outletAccessory', () => {
     expect(outletAccessory.state.outletInUse).to.equal(undefined);
 
     await delayForDuration(0.3);
-    expect(outletAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
+    expect(outletAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(0);
     expect(outletAccessory.state.outletInUse).to.equal(true);
   });
 
@@ -326,9 +298,8 @@ describe('outletAccessory', () => {
 
     await delayForDuration(0.3);
     expect(outletAccessory.state.outletInUse).to.equal(true);
-    expect(outletAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
+    expect(outletAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(1);
   });
-
 
   // Ensure the hex is resent after reload
   it('"resendHexAfterReload": true, "persistState": true', async () => {
@@ -357,7 +328,7 @@ describe('outletAccessory', () => {
     await delayForDuration(.1);
     expect(outletAccessory.state.switchState).to.equal(true);
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Should be on still with a new instance
     outletAccessory = new Outlet(log, config, platform);
@@ -365,14 +336,10 @@ describe('outletAccessory', () => {
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3);
-    expect(outletAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
+    expect(outletAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(1);
 
     // Check ON hex code was sent
-    const hasSentOnCode = device.hasSentCode('ON');
-    expect(hasSentOnCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
   });
 })

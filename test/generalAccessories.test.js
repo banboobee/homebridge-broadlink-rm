@@ -1,7 +1,6 @@
-import AirConditioner from '../accessories/aircon.js';
 import { expect, describe, it, vi } from 'vitest';
+import AirConditioner from '../accessories/aircon.js';
 import { setup, getAccessories } from './helpers/setup.js';
-import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
 const FakeServiceManager = await vi.hoisted(async () => {
@@ -288,23 +287,26 @@ describe('disableLogs', () => {
     accessories[0].serviceManager.setCharacteristic(Characteristic.On, false);
     accessories[1].serviceManager.setCharacteristic(Characteristic.On, false);
 
-
     await delayForDuration(2.4);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [
-        'ON11', 'ON11',
-        'ON12', 'ON12',
-        'ON21', 'ON21',
-        'ON22', 'ON22',
-        'OFF11', 'OFF11',
-        'OFF12', 'OFF12',
-        'OFF21', 'OFF21',
-        'OFF22', 'OFF22'
-      ],
-      count: 16
-    });
+    expect(device.sendData.mock.calls.length).toBe(16);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON11');
+    expect(device.sendData.mock.calls[1][2]).toBe('ON11');
+    expect(device.sendData.mock.calls[2][2]).toBe('ON12');
+    expect(device.sendData.mock.calls[3][2]).toBe('ON12');
+    expect(device.sendData.mock.calls[4][2]).toBe('ON21');
+    expect(device.sendData.mock.calls[5][2]).toBe('ON21');
+    expect(device.sendData.mock.calls[6][2]).toBe('ON22');
+    expect(device.sendData.mock.calls[7][2]).toBe('ON22');
+    expect(device.sendData.mock.calls[8][2]).toBe('OFF11');
+    expect(device.sendData.mock.calls[9][2]).toBe('OFF11');
+    expect(device.sendData.mock.calls[10][2]).toBe('OFF12');
+    expect(device.sendData.mock.calls[11][2]).toBe('OFF12');
+    expect(device.sendData.mock.calls[12][2]).toBe('OFF21');
+    expect(device.sendData.mock.calls[13][2]).toBe('OFF21');
+    expect(device.sendData.mock.calls[14][2]).toBe('OFF22');
+    expect(device.sendData.mock.calls[15][2]).toBe('OFF22');
   }, 4000);
 
   it('Advanced HEX with timeout', async () => {
@@ -366,16 +368,12 @@ describe('disableLogs', () => {
     await delayForDuration(0.9);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [
-        'ON11', 'ON11',
-        'ON12',
-        // 'ON12',
-        'OFF11', 'OFF11',
-        // 'OFF12', 'OFF12',
-      ],
-      count: 5
-    });
+    expect(device.sendData.mock.calls.length).toBe(5);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON11');
+    expect(device.sendData.mock.calls[1][2]).toBe('ON11');
+    expect(device.sendData.mock.calls[2][2]).toBe('ON12');
+    expect(device.sendData.mock.calls[3][2]).toBe('OFF11');
+    expect(device.sendData.mock.calls[4][2]).toBe('OFF11');
   }, 4000);
 
   it('Context HEX', async () => {

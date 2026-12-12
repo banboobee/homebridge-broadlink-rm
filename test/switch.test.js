@@ -1,7 +1,6 @@
-import Switch from '../accessories/switch.js';
 import { expect, describe, it, vi, afterEach } from 'vitest';
+import Switch from '../accessories/switch.js';
 import { setup, MQTTpublish, MQTTtest } from './helpers/setup.js';
-import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
 import ping from '../helpers/ping.js';
@@ -101,14 +100,9 @@ describe('switchAccessory', async function() {
     expect(switchAccessory.state.switchState).to.equal(true);
 
     // Check hex code was sent
-    const hasSentCode = device.hasSentCode('ON');
-    expect(hasSentCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
   });
-
 
   // Switch Turn On then Off
   it('turns off', async function() {
@@ -138,15 +132,11 @@ describe('switchAccessory', async function() {
 
     expect(switchAccessory.state.switchState).to.equal(false);
 
-    // Check hex code was sent
-    const hasSentCodes = device.hasSentCodes([ 'ON', 'OFF' ]);
-    expect(hasSentCodes).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    // Check hex codes were sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
   });
-
 
   // Auto Off
   it('"enableAutoOff": true, "onDuration": 1', async function() {
@@ -178,7 +168,6 @@ describe('switchAccessory', async function() {
     // Expecting off after 1.1s total
     expect(switchAccessory.state.switchState).to.equal(false);
   }, 4000);
-
 
   // Auto On
   it('"enableAutoOn": true, "offDuration": 1', async function() {
@@ -214,7 +203,6 @@ describe('switchAccessory', async function() {
     // Expecting on after 1.1s total
     expect(switchAccessory.state.switchState).to.equal(true);
   }, 4000);
-
 
   // Persist State
   it('"persistState": true', async function() {
@@ -274,7 +262,6 @@ describe('switchAccessory', async function() {
     switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(undefined);
   });
-
 
   // IP Address used to for state
   it('"pingIPAddress": "192.168.1.1", host up', async function() {
@@ -340,7 +327,7 @@ describe('switchAccessory', async function() {
     expect(switchAccessory.state.switchState).to.equal(undefined);
 
     await delayForDuration(0.3);
-    expect(switchAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
+    expect(switchAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(0);
     expect(switchAccessory.state.switchState).to.equal(true);
   });
 
@@ -364,9 +351,8 @@ describe('switchAccessory', async function() {
 
     await delayForDuration(0.3);
     expect(switchAccessory.state.switchState).to.equal(true);
-    expect(switchAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
+    expect(switchAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(1);
   });
-
 
   // Ensure the hex is resent after reload
   it('"resendHexAfterReload": true, "persistState": true', async function() {
@@ -394,7 +380,7 @@ describe('switchAccessory', async function() {
     await delayForDuration(0.1);
     expect(switchAccessory.state.switchState).to.equal(true);
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Should be on still with a new instance
     switchAccessory = new Switch(log, config, platform);
@@ -402,17 +388,12 @@ describe('switchAccessory', async function() {
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3);
-    expect(switchAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
+    expect(switchAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(1);
 
     // Check ON hex code was sent
-    const hasSentOnCode = device.hasSentCode('ON');
-    expect(hasSentOnCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
   });
-
 
   // Ensure the hex is not resent after reload
   it('"resendHexAfterReload": false, "persistState": true', async function() {
@@ -444,19 +425,14 @@ describe('switchAccessory', async function() {
     switchAccessory = new Switch(log, config, platform);
     expect(switchAccessory.state.switchState).to.equal(true);
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // We should find that setCharacteristic has not been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3);
-    expect(switchAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
+    expect(switchAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(0);
 
     // Check ON hex code was not sent
-    const hasSentOnCode = device.hasSentCode('ON');
-    expect(hasSentOnCode).to.equal(false);
-
-    // Check that no code was sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(0);
+    expect(device.sendData.mock.calls.length).toBe(0);
   });
 
   (MQTTready ? it : it.skip)('"mqttStateOnly": true', async function() {
@@ -521,13 +497,9 @@ describe('switchAccessory', async function() {
     expect(switchAccessory.state.switchState).to.equal(false);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [
-        'ON',
-        'OFF'
-      ],
-      count: 2
-    });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('OFF');
 
     switchAccessory.mqttClient.end();
   });

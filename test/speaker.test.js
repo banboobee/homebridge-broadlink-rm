@@ -1,7 +1,6 @@
-import Speaker from '../accessories/speaker.js';
 import { expect, describe, it, vi } from 'vitest';
+import Speaker from '../accessories/speaker.js';
 import { setup } from './helpers/setup.js';
-import hexCheck from './helpers/hexCheck.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
 const FakeServiceManager = await vi.hoisted(async () => {
@@ -64,10 +63,8 @@ describe('SpeakerAccessory', async function() {
     expect(SpeakerAccessory.state.Active).to.equal(true);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [ 'ON' ],
-      count: 1,
-    });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
   });
 
   it('tun off', async function() {
@@ -84,10 +81,8 @@ describe('SpeakerAccessory', async function() {
     expect(SpeakerAccessory.state.Active).to.equal(false);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [ 'OFF' ],
-      count: 1,
-    });
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('OFF');
   });
 
   it('mute', async function() {
@@ -107,10 +102,9 @@ describe('SpeakerAccessory', async function() {
     expect(SpeakerAccessory.state.Mute).to.equal(false);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [ 'MUTE', 'MUTE' ],
-      count: 2,
-    });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('MUTE');
+    expect(device.sendData.mock.calls[1][2]).toBe('MUTE');
   });
 
   it('play', async function() {
@@ -138,10 +132,10 @@ describe('SpeakerAccessory', async function() {
     expect(SpeakerAccessory.state.currentMediaState).to.equal(Characteristic.TargetMediaState.PAUSE);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [ 'PLAY', 'STOP', 'PAUSE' ],
-      count: 3,
-    });
+    expect(device.sendData.mock.calls.length).toBe(3);
+    expect(device.sendData.mock.calls[0][2]).toBe('PLAY');
+    expect(device.sendData.mock.calls[1][2]).toBe('STOP');
+    expect(device.sendData.mock.calls[2][2]).toBe('PAUSE');
   });
 
   it('Volume', async function() {
@@ -160,10 +154,9 @@ describe('SpeakerAccessory', async function() {
     expect(SpeakerAccessory.state.volume).to.equal(50);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [ 'VOLUMEUP', 'VOLUMEDOWN' ],
-      count: 2,
-    });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('VOLUMEUP');
+    expect(device.sendData.mock.calls[1][2]).toBe('VOLUMEDOWN');
 
     SpeakerAccessory.state.volume = 99;
     SpeakerAccessory.serviceManager.setCharacteristic(Characteristic.Volume, 120);
@@ -235,12 +228,11 @@ describe('SpeakerAccessory', async function() {
     expect(SpeakerAccessory.state.Mute).to.equal(true);
 
     // Check hex codes were sent
-    hexCheck({ device,
-      codes: [ 'ON', 'MUTE' ],
-      count: 2,
-    });
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[0][2]).toBe('ON');
+    expect(device.sendData.mock.calls[1][2]).toBe('MUTE');
 
-    device.resetSentHexCodes();
+    device.sendData.mockClear();
 
     // Should be on still with a new instance
     config = JSON.parse(JSON.stringify(defaultConfig));

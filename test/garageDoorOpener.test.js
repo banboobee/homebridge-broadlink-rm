@@ -1,5 +1,5 @@
-import GarageDoorOpener from '../accessories/garageDoorOpener.js';
 import { expect, describe, it, vi } from 'vitest';
+import GarageDoorOpener from '../accessories/garageDoorOpener.js';
 import { setup } from './helpers/setup.js';
 import delayForDuration from '../helpers/delayForDuration.js';
 
@@ -36,7 +36,7 @@ describe('doorAccessory', () => {
       host: device.host.address,
       closeDuration: 0.2
     }
-    
+
     const doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
 
@@ -51,7 +51,6 @@ describe('doorAccessory', () => {
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
   });
 
-  
   // Closing -> Closed -> Opening -> Opened
   it('"openDuration": 0.2, closing -> closed -> opening -> opened', async () => {
     const { platform, device, log } = setup();
@@ -63,21 +62,15 @@ describe('doorAccessory', () => {
       closeDuration: 0.2,
       openDuration: 0.2
     }
-    
+
     const doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     await delayForDuration(.1);
 
-    let sentHexCodeCount
-
     // Check hex code was sent
-    const hasSentCloseCode = device.hasSentCode('CLOSE_HEX');
-    expect(hasSentCloseCode).to.equal(true);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('CLOSE_HEX');
 
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
-    
     // Closing
     expect(doorAccessory.state.doorCurrentState).to.equal(undefined);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
@@ -95,18 +88,14 @@ describe('doorAccessory', () => {
     // Opening
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.OPEN);
     await delayForDuration(.1);
-    
-    // Check hex sent
-    const hasSentOpenCode = device.hasSentCode('OPEN_HEX');
-    expect(hasSentOpenCode).to.equal(true);
 
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
-    
+    // Check hex sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('OPEN_HEX');
+
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
-    
+
     // Delay to allow for `openDuration`
     await delayForDuration(0.3);
 
@@ -115,7 +104,6 @@ describe('doorAccessory', () => {
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
   });
 
-  
   // Closing -> Closed -> Opening -> Opened -> Auto-closing -> Closed
   it('"autoCloseDelay" : true, closing -> closed -> opening -> opened -> auto-closing -> closed', async () => {
     const { platform, device, log } = setup();
@@ -128,7 +116,7 @@ describe('doorAccessory', () => {
       openDuration: 0.2,
       autoCloseDelay: 0.2
     }
-    
+
     const doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
 
@@ -148,17 +136,17 @@ describe('doorAccessory', () => {
 
     // Opening
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.OPEN);
-    
+
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
-    
+
     // Delay to allow for `openDuration`
     await delayForDuration(0.3);
 
     // Opened
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.OPEN);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
-    
+
     // Delay to allow for `autoCloseDelay`
     await delayForDuration(0.3);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
@@ -170,7 +158,6 @@ describe('doorAccessory', () => {
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
   }, 2100);
-
 
   // Persist State
   it('"persistState": true', async () => {
@@ -185,7 +172,7 @@ describe('doorAccessory', () => {
       closeDuration: 0.2,
       openDuration: 0.2
     }
-    
+
     let doorAccessory
 
     // Close
@@ -202,7 +189,7 @@ describe('doorAccessory', () => {
     doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
-    
+
     // Open
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.OPEN);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
@@ -217,7 +204,6 @@ describe('doorAccessory', () => {
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.OPEN);
   });
 
-
   it('"persistState": false', async () => {
     const { platform, device, log } = setup();
     const { Characteristic } = platform.api.hap;
@@ -229,7 +215,7 @@ describe('doorAccessory', () => {
       closeDuration: 0.2,
       openDuration: 0.2
     }
-    
+
     let doorAccessory
 
     // Close
@@ -244,7 +230,6 @@ describe('doorAccessory', () => {
     doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(undefined);
   });
-
 
   // Ensure the hex is resent after reload
   it('"resendHexAfterReload": true, "persistState": true', async () => {
@@ -275,8 +260,8 @@ describe('doorAccessory', () => {
     await delayForDuration(0.3);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
 
-    device.resetSentHexCodes();
-    
+    device.sendData.mockClear();
+
     // Should be closed with a new instance
     doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
@@ -284,17 +269,12 @@ describe('doorAccessory', () => {
 
     // We should find that setCharacteristic has been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3);
-    expect(doorAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(true);
-    
+    expect(doorAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(3);
+
     // Check ON hex code was sent
-    const hasSentOnCode = device.hasSentCode('CLOSE_HEX');
-    expect(hasSentOnCode).to.equal(true);
-
-    // Check that the code was sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('CLOSE_HEX');
   });
-
 
   // Ensure the hex is not resent after reload
   it('"resendHexAfterReload": false, "persistState": true', async () => {
@@ -311,8 +291,6 @@ describe('doorAccessory', () => {
       openDuration: 0.2
     }
 
-    
-    
     let doorAccessory
 
     // Close
@@ -327,8 +305,8 @@ describe('doorAccessory', () => {
     await delayForDuration(0.3);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.CLOSED);
 
-    device.resetSentHexCodes();
-    
+    device.sendData.mockClear();
+
     // Should be closed with a new instance
     doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
@@ -336,23 +314,17 @@ describe('doorAccessory', () => {
 
     // We should find that setCharacteristic has not been called after a duration of resendHexAfterReloadDelay
     await delayForDuration(0.3);
-    expect(doorAccessory.serviceManager.hasRecordedSetCharacteristic()).to.equal(false);
-
-    // Check ON hex code was not sent
-    const hasSentOnCode = device.hasSentCode('CLOSE_HEX');
-    expect(hasSentOnCode).to.equal(false);
+    expect(doorAccessory.serviceManager.setCharacteristic.mock.calls.length).toBe(0);
 
     // Check that no code was sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(0);
+    expect(device.sendData.mock.calls.length).toBe(0);
   });
-
 
   // Ensure correctReloadedState is working correctly
   it('correctReloadedState for interupted open - "persistState": true', async () => {
     const { platform, device, log } = setup();
     const { Characteristic } = platform.api.hap;
-  
+
     const config = {
       data,
       host: device.host.address,
@@ -360,29 +332,27 @@ describe('doorAccessory', () => {
       resendHexAfterReload: false,
       isUnitTest: true
     }
-  
-    
-    
+
     let doorAccessory
-  
+
     // Close
     doorAccessory = new GarageDoorOpener(log, config, platform);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.TargetDoorState, Characteristic.TargetDoorState.CLOSED);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.CurrentDoorState, Characteristic.CurrentDoorState.OPEN);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
     doorAccessory.serviceManager.setCharacteristic(Characteristic.LockCurrentState, Characteristic.LockCurrentState.UNSECURED);
-    
+
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
-    
+
     // Cancel all timers
     doorAccessory.reset();
-  
+
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.CLOSED);
     expect(doorAccessory.state.doorCurrentState).to.equal(Characteristic.CurrentDoorState.OPEN);
     expect(doorAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
     expect(doorAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
-    
+
     // Should be closed with a new instance
     doorAccessory = new GarageDoorOpener(log, config, platform);
     expect(doorAccessory.state.doorTargetState).to.equal(Characteristic.TargetDoorState.OPEN);
@@ -393,7 +363,6 @@ describe('doorAccessory', () => {
     // Cancel all timers
     doorAccessory.reset();
   });
-
 
   // Lock
   it('lock', async () => {
@@ -406,8 +375,6 @@ describe('doorAccessory', () => {
       persistState: false
     }
 
-    
-    
     const lockAccessory = new GarageDoorOpener(log, config, platform);
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.SECURED);
 
@@ -418,15 +385,10 @@ describe('doorAccessory', () => {
     expect(lockAccessory.state.lockTargetState).to.equal(Characteristic.LockTargetState.SECURED);
 
     // Check hex code was sent
-    const hasSentLockCode = device.hasSentCode('LOCK_HEX');
-    expect(hasSentLockCode).to.equal(true);
-
-    // Check that only one code has been sent
-    const sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('LOCK_HEX');
   });
 
-  
   // Unlock
   it('unlock', async () => {
     const { platform, device, log } = setup();
@@ -445,15 +407,9 @@ describe('doorAccessory', () => {
 
     await delayForDuration(.1);
 
-    let sentHexCodeCount
-
     // Check hex code was sent
-    const hasSentLockCode = device.hasSentCode('LOCK_HEX');
-    expect(hasSentLockCode).to.equal(true);
-
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(1);
+    expect(device.sendData.mock.calls.length).toBe(1);
+    expect(device.sendData.mock.calls[0][2]).toBe('LOCK_HEX');
 
     // Locked
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.SECURED);
@@ -464,16 +420,12 @@ describe('doorAccessory', () => {
 
     // Unlock
     lockAccessory.serviceManager.setCharacteristic(Characteristic.LockTargetState, Characteristic.LockTargetState.UNSECURED);
-    
-    await delayForDuration(.1);
-    
-    // Check hex sent
-    const hasSentUnlockCode = device.hasSentCode('UNLOCK_HEX');
-    expect(hasSentUnlockCode).to.equal(true);
 
-    // Check that only one code has been sent
-    sentHexCodeCount = device.getSentHexCodeCount();
-    expect(sentHexCodeCount).to.equal(2);
+    await delayForDuration(.1);
+
+    // Check hex sent
+    expect(device.sendData.mock.calls.length).toBe(2);
+    expect(device.sendData.mock.calls[1][2]).toBe('UNLOCK_HEX');
 
     // Unlocked
     expect(lockAccessory.state.lockCurrentState).to.equal(Characteristic.LockCurrentState.UNSECURED);
