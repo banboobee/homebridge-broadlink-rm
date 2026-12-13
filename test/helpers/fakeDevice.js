@@ -15,8 +15,6 @@ class FakeDevice {
     this.isUnitTestDevice = true;
 
     this.log = log;
-
-    this.failureResponseOnSendData = undefined;
   }
 
   sendData = vi.fn((hexBufferData, debug, originalHexString) => {
@@ -25,13 +23,9 @@ class FakeDevice {
     }
     if (originalHexString.length < 1) {
       return -1;
-    } else if (this.failureResponseOnSendData === 'random') {
-      return Math.random() > 0.2 ? 0 : -1;
-    } else if (this.failureResponseOnSendData === 'always') {
-      return -1;
-    } else {
-      return 0;
     }
+
+    return 0;
   });
 
   on (type, callback) {
@@ -47,10 +41,6 @@ class FakeDevice {
   }
 
   checkTemperature () {
-  }
-
-  setFailureResponseOnSendData(mode) {
-    this.failureResponseOnSendData = mode;
   }
 
   logs = {

@@ -676,10 +676,12 @@ describe('lightAccessory', async function() {
       host: device.host.address,
       pingGrace: 0.1
     }
+    vi.mocked(device.sendData).mockImplementationOnce((hexBufferData, debug, originalHexString) => {
+      return Math.random() > 0.2 ? 0 : -1;
+    });
 
     // Turn On Light
     lightAccessory = new Light(log, config, platform);
-    device.setFailureResponseOnSendData('random');
 
     lightAccessory.serviceManager.setCharacteristic(Characteristic.On, true);
     await delayForDuration(0.1);

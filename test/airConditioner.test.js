@@ -918,9 +918,11 @@ describe('airConAccessory', async function() {
     const config = {
       ...defaultConfig
     };
+    vi.mocked(device.sendData).mockImplementationOnce((hexBufferData, debug, originalHexString) => {
+      return -1;
+    });
 
     airConAccessory = new AirConditioner(log, config, platform);
-    device.setFailureResponseOnSendData('always');
 
     // Set temperature
     airConAccessory.serviceManager.setCharacteristic(Characteristic.TargetHeatingCoolingState, Characteristic.TargetHeatingCoolingState.HEAT);
