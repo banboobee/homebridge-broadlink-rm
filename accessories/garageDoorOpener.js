@@ -58,23 +58,23 @@ class GarageDoorOpenerAccessory extends BroadlinkRMAccessory {
 
   async open (hexData) {
     const { Characteristic } = this;
-    const { config, log, name, serviceManager } = this;
+    const { config, serviceManager } = this;
     const { autoCloseDelay, openCloseDuration } = config;
     let { openDuration } = config;
 
     // Defaults
     if (!openDuration) {openDuration = openCloseDuration || 8;}
 
-    log(`${name} setDoorCurrentState: opening`);
+    this.logs.info(`setDoorCurrentState: opening`);
     this.openingTimeoutPromise = delayForDuration(openDuration);
     await this.openingTimeoutPromise;
 
-    log(`${name} setDoorCurrentState: opened`);
+    this.logs.info(`setDoorCurrentState: opened`);
     serviceManager.setCharacteristic(Characteristic.CurrentDoorState, Characteristic.CurrentDoorState.OPEN);
 
     if (!autoCloseDelay) {return;}
 
-    log(`${name} automatically closing in ${autoCloseDelay}s`);
+    this.logs.info(`automatically closing in ${autoCloseDelay}s`);
     this.autoCloseTimeoutPromise = delayForDuration(autoCloseDelay);
     await this.autoCloseTimeoutPromise;
 
@@ -84,33 +84,33 @@ class GarageDoorOpenerAccessory extends BroadlinkRMAccessory {
 
   async close () {
     const { Characteristic } = this;
-    const { config, log, name, serviceManager } = this;
+    const { config, serviceManager } = this;
     const { openCloseDuration } = config;
     let { closeDuration } = config;
 
     // Defaults
     if (!closeDuration) {closeDuration = openCloseDuration || 8;}
 
-    log(`${name} setDoorCurrentState: closing`);
+    this.logs.info(`setDoorCurrentState: closing`);
 
     this.closingTimeoutPromise = delayForDuration(closeDuration);
     await this.closingTimeoutPromise
 
-    log(`${name} setDoorCurrentState: closed`);
+    this.logs.info(`setDoorCurrentState: closed`);
     serviceManager.setCharacteristic(Characteristic.CurrentDoorState, Characteristic.CurrentDoorState.CLOSED);
   }
 
   async setLockTargetState (hexData) {
     const { Characteristic } = this;
-    const { log, name, state, serviceManager } = this;
+    const { state, serviceManager } = this;
 
     await this.performSend(hexData);
 
     if (!state.lockTargetState) {
-      log(`${name} setCurrentLockState: unlocked`)
+      this.logs.info(`setCurrentLockState: unlocked`);
       serviceManager.setCharacteristic(Characteristic.LockCurrentState, Characteristic.LockCurrentState.UNSECURED);
     } else {
-      log(`${name} setCurrentLockState: locked`)
+      this.logs.info(`setCurrentLockState: locked`);
       serviceManager.setCharacteristic(Characteristic.LockCurrentState, Characteristic.LockCurrentState.SECURED);
     }
   }

@@ -25,7 +25,7 @@ class HumiditySensorAccessory extends HumidifierAccessory {
 
   // Device Temperature Methods
   async monitorHumidity () {
-    const { config, host, log, logLevel, name } = this;
+    const { config, host, log } = this;
 
     const device = getDevice({ host, log });
 
@@ -36,7 +36,7 @@ class HumiditySensorAccessory extends HumidifierAccessory {
       return;
     }
 
-    if (logLevel <=1) {log(`${name} monitorHumidity`);}
+    this.logs.debug(`monitorHumidity`);
 
     //Broadlink module emits 'temperature for both sensors.
     device.on('temperature', this.onHumidity.bind(this));
@@ -51,17 +51,17 @@ class HumiditySensorAccessory extends HumidifierAccessory {
 
   getBatteryAlert (callback) {
     const { Characteristic } = this;
-    const { name, state, log, logLevel } = this;
+    const { state } = this;
 
     const batteryAlert = state.batteryLevel <= 20? Characteristic.StatusLowBattery.BATTERY_LEVEL_LOW : Characteristic.StatusLowBattery.BATTERY_LEVEL_NORMAL;
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} Battery Level:`,state.batteryLevel,'Alert:',batteryAlert);}
+    this.logs.debug(`Battery Level:`,state.batteryLevel,'Alert:',batteryAlert);
 
     callback(null, batteryAlert);
   }
 
   getBatteryLevel (callback) {
-    const { name, state, log, logLevel } = this;
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} Battery Level:`,state.batteryLevel);}
+    const { state } = this;
+    this.logs.debug(`Battery Level:`,state.batteryLevel);
     callback(null, parseFloat(state.batteryLevel));
   }
 

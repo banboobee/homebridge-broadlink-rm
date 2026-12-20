@@ -48,7 +48,7 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
   async setTargetPosition (hexData, previousValue) {
     await catchDelayCancelError(async () => {
       const { Characteristic } = this;
-      const { config, logLevel, data, log, name, state } = this;
+      const { config, data, state } = this;
       const { initialDelay } = config;
       const { open, close, stop } = data;
 
@@ -65,7 +65,7 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
       const closeCompletely = await this.checkOpenOrCloseCompletely();
       if (closeCompletely) {return;}
 
-      if (logLevel <= 1) {log(`${name} setTargetPosition: (set new position)`)}
+      this.logs.debug(`setTargetPosition: (set new position)`);
 
       // Determine if we're opening or closing
       const difference = state.targetPosition - state.currentPosition;
@@ -105,7 +105,7 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
   async openOrClose ({ hexData, previousValue }) {
     await catchDelayCancelError(async () => {
       const { Characteristic } = this;
-      const { config, name, log, state, logLevel, serviceManager } = this;
+      const { config, name, log, state, serviceManager } = this;
       const { totalDurationOpen, totalDurationClose } = config;
 
       serviceManager.setCharacteristic(Characteristic.PositionState, state.positionState);
@@ -128,8 +128,8 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
 
       const totalTime = Math.abs(difference / 100 * fullOpenCloseTime);
 
-      if (logLevel <= 1) {log(`${name} setTargetPosition: position change ${state.currentPosition}% -> ${state.targetPosition}% (${positionStateDescription})`)}
-      if (logLevel <= 1) {log(`${name} setTargetPosition: ${+totalTime.toFixed(2)}s ((${Math.abs(difference)} / 100) * ${fullOpenCloseTime}) until auto-stop`)}
+      this.logs.debug(`setTargetPosition: position change ${state.currentPosition}% -> ${state.targetPosition}% (${positionStateDescription})`);
+      this.logs.debug(`setTargetPosition: ${+totalTime.toFixed(2)}s ((${Math.abs(difference)} / 100) * ${fullOpenCloseTime}) until auto-stop`);
 
       await this.performSend(hexData);
 
@@ -161,11 +161,11 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
 
   async stopWindowCovering () {
     const { Characteristic } = this;
-    const { config, data, log, name, state, logLevel, serviceManager } = this;
+    const { config, data, state, serviceManager } = this;
     const { sendStopAt0, sendStopAt100 } = config;
     const { stop } = data;
 
-    if (logLevel <= 2) {log(`${name} setTargetPosition: (stop window covering)`)}
+    this.logs.info(`setTargetPosition: (stop window covering)`);
 
     // Reset the state and timers
     this.reset();
@@ -232,7 +232,7 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
   async startUpdatingCurrentPositionAtIntervals (isFirst, name, log) {
     catchDelayCancelError(async () => {
       const { Characteristic } = this;
-      const { log, logLevel, config, serviceManager, state } = this;
+      const { log, config, serviceManager, state } = this;
       const { totalDurationOpen, totalDurationClose } = config;
 
       const durationPerPercentage = this.determineOpenCloseDurationPerPercent({ positionState: state.positionState, totalDurationOpen, totalDurationClose });
@@ -256,7 +256,7 @@ class WindowCoveringAccessory extends BroadlinkRMAccessory {
         const currentValue = this.getUpToDatePosition(state)
         serviceManager.setCharacteristic(Characteristic.CurrentPosition, currentValue);
 
-        if (logLevel <= 2) {log(`${name} setTargetPosition: updated position to ${currentValue} (${positionStateDescription})`)}
+        this.logs.info(`setTargetPosition: updated position to ${currentValue} (${positionStateDescription})`);
       }
 
       // Let's go again

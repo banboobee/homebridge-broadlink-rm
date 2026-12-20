@@ -53,9 +53,9 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
 
   async setCurrentState (hexData, previousValue) {
     const { Characteristic } = this;
-    const { data, log, logLevel, name, state, serviceManager } = this;
+    const { data, state, serviceManager } = this;
 
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} setCurrentState: requested update from ${previousValue} to ${state.currentState}`);}
+    this.logs.debug(`setCurrentState: requested update from ${previousValue} to ${state.currentState}`);
 
     // Ignore if no change to the targetPosition
     if (state.currentState === previousValue || !state.switchState) {return;}
@@ -72,7 +72,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
         break;
     }
 
-    if (logLevel <=2) {log(`${name} setCurrentState: currently ${previousValue}, changing to ${state.currentState}`);}
+    this.logs.info(`setCurrentState: currently ${previousValue}, changing to ${state.currentState}`);
 
     if(hexData) {await this.performSend(hexData);}
     serviceManager.refreshCharacteristicUI(Characteristic.CurrentHumidifierDehumidifierState);
@@ -80,27 +80,27 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
   }
 
   async setHumidifierThreshold (hexData, previousValue) {
-    const { config, name, log, state, logLevel } = this;
+    const { config, state } = this;
     if (state.HumidifierThreshold === previousValue && config.preventResendHex && !this.previouslyOff) {return;}
     const desiredState = this.getDesiredState ();
     const previousState = state.currentState;
 
     if (state.currentState === desiredState) {return;}
 
-    if (logLevel <=2) {log(`${name} setHumidifierThreshold: currently ${previousValue} to ${state.DehumidifierThreshold}, changing to ${state.HumidifierThreshold} to ${state.DehumidifierThreshold}`);}
+    this.logs.info(`setHumidifierThreshold: currently ${previousValue} to ${state.DehumidifierThreshold}, changing to ${state.HumidifierThreshold} to ${state.DehumidifierThreshold}`);
     state.currentState = desiredState;
     this.setCurrentState (hexData, previousState);
   }
 
   async setDehumidifierThreshold (hexData, previousValue) {
-    const { config, name, log, state, logLevel } = this;
+    const { config, state } = this;
     if (state.DehumidifierThreshold === previousValue && config.preventResendHex && !this.previouslyOff) {return;}
     const desiredState = this.getDesiredState ();
     const previousState = state.currentState;
 
     if (state.currentState === desiredState) {return;}
 
-    if (logLevel <=2) {log(`${name} setDeumidifierThreshold: currently ${state.HumidifierThreshold} to ${previousValue}, changing to ${state.HumidifierThreshold} to ${state.DehumidifierThreshold}`);}
+    this.logs.info(`setDeumidifierThreshold: currently ${state.HumidifierThreshold} to ${previousValue}, changing to ${state.HumidifierThreshold} to ${state.DehumidifierThreshold}`);
     state.currentState = desiredState;
     this.setCurrentState (hexData, previousState);
   }
@@ -142,7 +142,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
 
   async updateDeviceState () {
     const { Characteristic } = this;
-    const { serviceManager, logLevel, config, name, log, state } = this;
+    const { serviceManager, config, state } = this;
 
     //Do nothing if turned off
     if (!state.switchState) {
@@ -174,7 +174,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
     if (state.currentState === desiredState && !this.previouslyOff) {return;}
 
     const previousState = state.currentState;
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} updateDeviceState: currently ${state.currentState}, changing to ${desiredState}`);}
+    this.logs.debug(`updateDeviceState: currently ${state.currentState}, changing to ${desiredState}`);
 
     state.currentState = desiredState;
     this.setCurrentState (null, previousState);
@@ -183,7 +183,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
 
   // Device Temperature Methods
   async monitorHumidity () {
-    const { logLevel, config, host, log, name } = this;
+    const { config, host, log } = this;
     const device = getDevice({ host, log });
 
     // Try again in a second if we don't have a device yet
@@ -193,7 +193,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
       return;
     }
 
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} monitorHumidity`);}
+    this.logs.debug(`monitorHumidity`);
 
     //Broadlink module emits 'temperature for both sensors.
     device.on('temperature', this.onHumidity.bind(this));
@@ -204,7 +204,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
   }
 
   onHumidity (temperature,humidity) {
-    const { config, logLevel, log, name, state } = this;
+    const { config, state } = this;
     const { humidityAdjustment } = config;
 
     // onHumidity is getting called twice. No known cause currently.
@@ -213,13 +213,13 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
 
     humidity += humidityAdjustment;
     state.currentHumidity = humidity;
-    if(logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} onHumidity (` + humidity + `)`);}
+    this.logs.debug(`onHumidity (` + humidity + `)`);
 
     //Fakegato history update
     //Ignore readings of exactly zero - the default no value value.
     if(config.noHistory !== true && this.state.currentHumidity != 0) {
       this.lastUpdatedAt = Date.now();
-      if(logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} Logging data to history: humidity: ${this.state.currentHumidity}`);}
+      this.logs.debug(`Logging data to history: humidity: ${this.state.currentHumidity}`);
       this.historyService.addEntry({ time: Math.round(new Date().valueOf() / 1000), humidity: this.state.currentHumidity });
     }
 
@@ -229,12 +229,12 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
 
   addHumidityCallbackToQueue (callback) {
     const { Characteristic } = this;
-    const { config, host, logLevel, log, name, state } = this;
+    const { config, host, log, state } = this;
 
     // Clear the previous callback
     if (Object.keys(this.humidityCallbackQueue).length > 1) {
       if (state.currentHumidity) {
-        if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} addHumidityCallbackToQueue (clearing previous callback, using existing humidity)`);}
+        this.logs.debug(`addHumidityCallbackToQueue (clearing previous callback, using existing humidity)`);
         this.processQueuedHumidityCallbacks(state.currentHumidity);
       }
     }
@@ -277,7 +277,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
 
     if (!device || device.state === 'inactive') {
       if (device && device.state === 'inactive') {
-        if (logLevel <=3) {log(`${name} addHumidityCallbackToQueue (device no longer active, using existing humidity)`);}
+        this.logs.warn(`addHumidityCallbackToQueue (device no longer active, using existing humidity)`);
       }
 
       this.processQueuedHumidityCallbacks(state.currentHumidity || 0);
@@ -286,24 +286,24 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
     }
 
     device.checkHumidity();
-    if (logLevel <1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} addHumidityCallbackToQueue (requested humidity from device, waiting)`);}
+    this.logs.trace(`addHumidityCallbackToQueue (requested humidity from device, waiting)`);
   }
 
   updateHumidityFromFile () {
-    const { config, logLevel, log, name, state } = this;
+    const { config, state } = this;
     const { humidityFilePath, batteryAlerts } = config;
     let humidity = null;
     let temperature = null;
 
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} updateHumidityFromFile reading file: ${humidityFilePath}`);}
+    this.logs.debug(`updateHumidityFromFile reading file: ${humidityFilePath}`);
 
     fs.readFile(humidityFilePath, 'utf8', (err, data) => {
       if (err) {
-        if (logLevel <=4) {log(`\x1b[31m[ERROR] \x1b[0m${name} updateHumidityFromFile\n\n${err.message}`);}
+        this.logs.error(`updateHumidityFromFile\n\n${err.message}`);
       }
 
       if (data === undefined || data.trim().length === 0) {
-        if (logLevel <=3) {log(`\x1b[33m[WARNING]\x1b[0m ${name} updateHumidityFromFile error reading file: ${humidityFilePath}, using previous Temperature`);}
+        this.logs.warn(`updateHumidityFromFile error reading file: ${humidityFilePath}, using previous Temperature`);
         humidity = (state.currentHumidity || 0);
       }
 
@@ -321,7 +321,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
         });
       }
 
-      if (logLevel >= 4) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} updateHumidityFromFile (parsed humidity: ${humidity})`);}
+      this.logs.error(`updateHumidityFromFile (parsed humidity: ${humidity})`);
 
       this.onHumidity(temperature, humidity);
     });
@@ -329,10 +329,10 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
 
   // MQTT
   onMQTTMessage (identifier, message) {
-    const { state, logLevel, log, name } = this;
+    const { state } = this;
 
     if (identifier !== 'unknown' && identifier !== 'humidity' && identifier !== 'battery') {
-      if (logLevel <=4) {log(`\x1b[31m[ERROR] \x1b[0m${name} onMQTTMessage (mqtt message received with unexpected identifier: ${identifier}, ${message.toString()})`);}
+      this.logs.error(`onMQTTMessage (mqtt message received with unexpected identifier: ${identifier}, ${message.toString()})`);
       return;
     }
 
@@ -341,7 +341,7 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
     let humidityValue, batteryValue;
     let objectFound = false;
     let value = this.mqttValuesTemp[identifier];
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} onMQTTMessage (raw value: ${value})`);}
+    this.logs.debug(`onMQTTMessage (raw value: ${value})`);
 
     try {
       //Attempt to parse JSON - if result is JSON
@@ -393,11 +393,11 @@ class HumidifierDehumidifierAccessory extends FanAccessory {
       }
     }else{
       if (value === undefined || (typeof value === 'string' && value.trim().length === 0)) {
-        if (logLevel <=4) {log(`\x1b[31m[ERROR] \x1b[0m${name} onMQTTMessage (mqtt value not found)`);}
+        this.logs.error(`onMQTTMessage (mqtt value not found)`);
         return;
       }
 
-      if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} onMQTTMessage (parsed value: ${value})`);}
+      this.logs.debug(`onMQTTMessage (parsed value: ${value})`);
       value = parseFloat(value);
 
       if (identifier == 'battery'){

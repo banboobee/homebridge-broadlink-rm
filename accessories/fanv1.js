@@ -20,12 +20,12 @@ class Fanv1Accessory extends FanAccessory {
   async checkAutoOff() {
     await catchDelayCancelError(async () => {
       const { Characteristic } = this;
-      const { config, log, name, state, serviceManager } = this;
+      const { config, state, serviceManager } = this;
       const { enableAutoOff, onDuration } = config;
 
       if (state.switchState && enableAutoOff) {
-        log(
-          `${name} setSwitchState: (automatically turn off in ${onDuration} seconds)`
+        this.logs.info(
+          `setSwitchState: (automatically turn off in ${onDuration} seconds)`
         );
 
         this.autoOffTimeoutPromise = delayForDuration(onDuration);
@@ -39,12 +39,12 @@ class Fanv1Accessory extends FanAccessory {
   async checkAutoOn() {
     await catchDelayCancelError(async () => {
       const { Characteristic } = this;
-      const { config, log, name, state, serviceManager } = this;
+      const { config, state, serviceManager } = this;
       const { enableAutoOn, offDuration } = config;
 
       if (!state.switchState && enableAutoOn) {
-        log(
-          `${name} setSwitchState: (automatically turn on in ${offDuration} seconds)`
+        this.logs.info(
+          `setSwitchState: (automatically turn on in ${offDuration} seconds)`
         );
 
         this.autoOnTimeoutPromise = delayForDuration(offDuration);

@@ -11,26 +11,26 @@ class AirPurifierAccessory extends FanAccessory {
 
   // User requested a the target state be set
   async setTargetState (hexData, previousValue) {
-    const { log, name, state } = this;
+    const { state } = this;
 
     // Ignore if no change to the targetPosition
     if (state.targetState === previousValue) {return;}
 
     // Set the CurrentAirPurifierState to match the switch state
-    log(`${name} setTargetState: currently ${previousValue === 0 ? 'manual' : 'auto'}, changing to ${state.targetState === 0 ? 'manual' : 'auto'}`);
+    this.logs.info(`setTargetState: currently ${previousValue === 0 ? 'manual' : 'auto'}, changing to ${state.targetState === 0 ? 'manual' : 'auto'}`);
 
     await this.performSend(hexData);
   }
 
   updateCurrentState() {
     const { Characteristic } = this;
-    const { log, name, state, serviceManager } = this;
+    const { state, serviceManager } = this;
 
     if (state.switchState === true) {
-      log(`${name} updateCurrentState: changing to purifying`);
+      this.logs.info(`updateCurrentState: changing to purifying`);
       state.currentState = Characteristic.CurrentAirPurifierState.PURIFYING_AIR
     } else {
-      log(`${name} updateCurrentState: changing to idle`);
+      this.logs.info(`updateCurrentState: changing to idle`);
       state.currentState = Characteristic.CurrentAirPurifierState.INACTIVE
     }
 

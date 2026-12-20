@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "release": "release-it",
-    "lint": "eslint -c eslint.config.mjs --ext js .",
+    "lint": "eslint --format unix -c eslint.config.mjs --ext js .",
     "lint-fix": "eslint -c eslint.config.mjs --ext js --fix .",
     "test": "vitest"
   },
@@ -19,8 +19,8 @@
     "rm4"
   ],
   "engines": {
-    "node": ">=22.12.0",
-    "homebridge": ">=1.4.1 || ^2.0.0-beta.0"
+    "node": ">=18.20.0",
+    "homebridge": ">=1.4.1"
   },
   "author": {
     "name": "banboobee"
@@ -48,6 +48,7 @@
     "globals": "^17.14.0",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
+    "eslint-formatter-unix": "^9.0.1",
     "hap-nodejs": "^0.14.1",
     "release-it": "^19.2.4",
     "vitest": "^5.1.2"

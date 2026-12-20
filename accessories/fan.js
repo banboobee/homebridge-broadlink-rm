@@ -68,11 +68,11 @@ class FanAccessory extends BroadlinkRMAccessory {
   async checkAutoOff() {
     await catchDelayCancelError(async () => {
       const { Characteristic } = this;
-      const { config, log, logLevel, name, state, serviceManager } = this;
+      const { config, state, serviceManager } = this;
       const { enableAutoOff, onDuration } = config;
 
       if (state.switchState && enableAutoOff) {
-        if (logLevel <= 2) {log(`${name} setSwitchState: (automatically turn off in ${onDuration} seconds)`);}
+        this.logs.info(`setSwitchState: (automatically turn off in ${onDuration} seconds)`);
 
         this.autoOffTimeoutPromise = delayForDuration(onDuration);
         await this.autoOffTimeoutPromise;
@@ -85,11 +85,11 @@ class FanAccessory extends BroadlinkRMAccessory {
   async checkAutoOn() {
     await catchDelayCancelError(async () => {
       const { Characteristic } = this;
-      const { config, log, logLevel, name, state, serviceManager } = this;
+      const { config, state, serviceManager } = this;
       const { enableAutoOn, offDuration } = config;
 
       if (!state.switchState && enableAutoOn) {
-        if (logLevel <= 2) {log(`${name} setSwitchState: (automatically turn on in ${offDuration} seconds)`);}
+        this.logs.info(`setSwitchState: (automatically turn on in ${offDuration} seconds)`);
 
         this.autoOnTimeoutPromise = delayForDuration(offDuration);
         await this.autoOnTimeoutPromise;
@@ -122,7 +122,7 @@ class FanAccessory extends BroadlinkRMAccessory {
   }
 
   async setFanSpeed(hexData) {
-    const { config, data, log, state, name, logLevel } = this;
+    const { config, data, state } = this;
 
     this.reset();
 
@@ -143,12 +143,12 @@ class FanAccessory extends BroadlinkRMAccessory {
 
     if (foundSpeeds.length === 0) {
 
-      return log(`${name} setFanSpeed: No fan speed hex codes provided.`)
+      return this.logs.info(`setFanSpeed: No fan speed hex codes provided.`);
     }
 
     // Find speed closest to the one requested
     const closest = foundSpeeds.reduce((prev, curr) => Math.abs(curr - state.fanSpeed) < Math.abs(prev - state.fanSpeed) ? curr : prev);
-    if (logLevel <= 2) {log(`${name} setFanSpeed: (closest: ${closest})`);}
+    this.logs.info(`setFanSpeed: (closest: ${closest})`);
 
     if (this.lastFanSpeed === closest) {
       return;

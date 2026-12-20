@@ -54,32 +54,32 @@ class LockAccessory extends BroadlinkRMAccessory {
 
   async lock () {
     const { Characteristic } = this;
-    const { config, log, name, serviceManager } = this;
+    const { config, serviceManager } = this;
     const { lockDuration } = config;
 
-    log(`${name} setLockCurrentState: locking for ${lockDuration}s`);
+    this.logs.info(`setLockCurrentState: locking for ${lockDuration}s`);
 
     this.lockingTimeoutPromise = delayForDuration(lockDuration);
     await this.lockingTimeoutPromise
 
-    log(`${name} setLockCurrentState: locked`);
+    this.logs.info(`setLockCurrentState: locked`);
     serviceManager.setCharacteristic(Characteristic.LockCurrentState, Characteristic.LockCurrentState.SECURED);
   }
 
   async unlock (hexData) {
     const { Characteristic } = this;
-    const { config, log, name, serviceManager } = this;
+    const { config, serviceManager } = this;
     const { autoLockDelay, unlockDuration } = config;
 
-    log(`${name} setLockCurrentState: unlocking for ${unlockDuration}s`);
+    this.logs.info(`setLockCurrentState: unlocking for ${unlockDuration}s`);
     this.unlockingTimeoutPromise = delayForDuration(unlockDuration);
     await this.unlockingTimeoutPromise;
 
-    log(`${name} setLockCurrentState: unlocked`);
+    this.logs.info(`setLockCurrentState: unlocked`);
     serviceManager.setCharacteristic(Characteristic.LockCurrentState, Characteristic.LockCurrentState.UNSECURED);
 
     if (autoLockDelay) {
-      log(`${name} automatically locking in ${autoLockDelay}s`);
+      this.logs.info(`automatically locking in ${autoLockDelay}s`);
       this.autoLockTimeoutPromise = delayForDuration(autoLockDelay);
       await this.autoLockTimeoutPromise;
 

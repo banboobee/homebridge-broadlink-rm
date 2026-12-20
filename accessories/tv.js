@@ -406,7 +406,7 @@ class TVAccessory extends BroadlinkRMAccessory {
 
     await this.performSend(data.inputs[newValue].data);
     // this.serviceManager.setCharacteristic(Characteristic.ActiveIdentifier, newValue);
-    // log(`${name} select input source to ${data.inputs[newValue].name}(${newValue}).`);
+    // this.logs.info(`select input source to ${data.inputs[newValue].name}(${newValue}).`);
   }
 
   async onMQTTMessage (identifier, message) {

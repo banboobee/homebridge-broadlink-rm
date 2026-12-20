@@ -35,17 +35,17 @@ class TemperatureSensorAccessory extends AirconAccessory {
 
   getBatteryAlert (callback) {
     const { Characteristic } = this;
-    const { name, state, log, logLevel } = this;
+    const { state } = this;
 
     const batteryAlert = state.batteryLevel <= 20? Characteristic.StatusLowBattery.BATTERY_LEVEL_LOW : Characteristic.StatusLowBattery.BATTERY_LEVEL_NORMAL;
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} Battery Alert:`,batteryAlert);}
+    this.logs.debug(`Battery Alert:`,batteryAlert);
 
     callback(null, batteryAlert);
   }
 
   getBatteryLevel (callback) {
-    const { name, state, log, logLevel } = this;
-    if (logLevel <=1) {log(`\x1b[34m[DEBUG]\x1b[0m ${name} Battery Level:`,state.batteryLevel);}
+    const { state } = this;
+    this.logs.debug(`Battery Level:`,state.batteryLevel);
     callback(null, parseFloat(state.batteryLevel));
   }
 
